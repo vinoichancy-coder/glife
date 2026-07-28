@@ -375,10 +375,12 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
 
     <!-- ============ جيبتي ============ -->
     <section class="screen" id="s-money">
-      <div class="grid2">
+      <div class="grid2" style="margin-bottom:14px">
         <div class="stat"><div class="k"><i data-ico="inArrow"></i> دخل اليوم</div><div class="v" style="color:var(--green)" id="mIncomeToday">0</div></div>
         <div class="stat"><div class="k"><i data-ico="outArrow"></i> مصروف اليوم</div><div class="v" style="color:var(--red)" id="mExpenseToday">0</div></div>
       </div>
+      <div class="card" id="insightCard" style="display:none"></div>
+
       <div class="card">
         <h3><i data-ico="wallet"></i> رصيد هالشهر</h3>
         <div style="display:flex;justify-content:space-between;align-items:baseline">
@@ -387,6 +389,7 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
           <div style="text-align:left"><small style="color:var(--muted);font-size:12px">صافي (دولار)</small>
             <div style="font-size:24px;font-weight:800" id="mNetUSD">0</div></div>
         </div>
+        <div id="fxTotal"></div>
       </div>
 
       <div id="budgetCard"></div>
@@ -401,6 +404,8 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
       <button class="btn" onclick="openHistory()"><i data-ico="history"></i> كل الحركات + بحث</button>
       <button class="btn" onclick="openRecurring()" style="margin-top:10px"><i data-ico="repeat"></i> المعاملات المتكررة</button>
       <button class="btn" onclick="openGoals()" style="margin-top:10px"><i data-ico="target"></i> أهداف الادخار</button>
+      <button class="btn" onclick="openDebts()" style="margin-top:10px"><i data-ico="users"></i> دفتر الديون (إلك وعليك)</button>
+      <button class="btn" onclick="openStatement()" style="margin-top:10px"><i data-ico="share"></i> كشف الشهر — نسخ ومشاركة</button>
     </section>
 
     <!-- ============ التقارير ============ -->
@@ -540,7 +545,7 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
 /* ============ STORAGE (offline, phone-safe) ============ */
 /* localStorage is the fast primary store; every write is mirrored to Capacitor
    Preferences (native SharedPreferences) so data survives WebView storage wipes. */
-const ALL_KEYS=['profile','settings','water','meals','gym','sleep','weights','txns','notes','habits','habitLog','reminders','budgets','recurring','customCats','goals'];
+const ALL_KEYS=['profile','settings','water','meals','gym','sleep','weights','txns','notes','habits','habitLog','reminders','budgets','recurring','customCats','goals','fx','debts','catBudgets'];
 function capPlug(name){const C=window.Capacitor;return (C&&C.Plugins&&C.Plugins[name])||null}
 function mirrorPref(k,s){const p=capPlug('Preferences');if(p&&p.set){p.set({key:k,value:s}).catch(function(){})}}
 const Store={mem:{},get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return (k in this.mem)?this.mem[k]:d}},
@@ -629,7 +634,11 @@ sunrise:'<path d="M12 9V2"/><path d="m8 6 4-4 4 4"/><path d="M17 18a5 5 0 0 0-10
 apple:'<path d="M12 21c1.5 0 2.7 1 4 1 3 0 6-8 6-12.2A4.9 4.9 0 0 0 17 5c-2.2 0-4 1.4-5 2-1-.6-2.8-2-5-2a4.9 4.9 0 0 0-5 4.8C2 14 5 22 8 22c1.3 0 2.5-1 4-1z"/><path d="M10 2c1 .5 2 2 2 5"/>',
 laptop:'<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9"/><path d="M22 19H2l2-3h16z"/>',
 sparkles:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
-search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+exchange:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
+copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
 };
 function ic(name,cls){return `<svg class="ico${cls?' '+cls:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS.box}</svg>`}
 /* legacy stored emojis (habits/custom categories) → icon names */
@@ -667,8 +676,11 @@ let budgets=Store.get('budgets',{SYP:0,USD:0});
 let customCats=Store.get('customCats',{exp:[],inc:[],icons:{}});
 let recurring=Store.get('recurring',[]);
 let goals=Store.get('goals',[]);
+let fx=Store.get('fx',{rate:0,updated:''});
+let debts=Store.get('debts',[]);
+let catBudgets=Store.get('catBudgets',{});
 
-const save={goals:()=>Store.set('goals',goals),recurring:()=>Store.set('recurring',recurring),customCats:()=>Store.set('customCats',customCats),budgets:()=>Store.set('budgets',budgets),notes:()=>Store.set('notes',notes),habits:()=>Store.set('habits',habits),habitLog:()=>Store.set('habitLog',habitLog),reminders:()=>Store.set('reminders',reminders),profile:()=>Store.set('profile',profile),settings:()=>Store.set('settings',settings),
+const save={fx:()=>Store.set('fx',fx),debts:()=>Store.set('debts',debts),catBudgets:()=>Store.set('catBudgets',catBudgets),goals:()=>Store.set('goals',goals),recurring:()=>Store.set('recurring',recurring),customCats:()=>Store.set('customCats',customCats),budgets:()=>Store.set('budgets',budgets),notes:()=>Store.set('notes',notes),habits:()=>Store.set('habits',habits),habitLog:()=>Store.set('habitLog',habitLog),reminders:()=>Store.set('reminders',reminders),profile:()=>Store.set('profile',profile),settings:()=>Store.set('settings',settings),
 water:()=>Store.set('water',water),meals:()=>Store.set('meals',meals),gym:()=>Store.set('gym',gym),
 sleep:()=>Store.set('sleep',sleep),weights:()=>Store.set('weights',weights),txns:()=>Store.set('txns',txns)};
 
@@ -946,10 +958,17 @@ function saveTxn(){
   }
   save.txns();closeModal();renderMoney();
   let msg=editTxnId?'انحفظ التعديل':(txnType==='out'?'انسجّل المصروف':'انسجّل الدخل');
-  if(txnType==='out'&&budgets[txnCur]>0){
-    const mk=monthKey();const sp=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out'&&x.currency===txnCur).reduce((s,x)=>s+x.amount,0);
-    if(sp>budgets[txnCur])msg='انتبه: تجاوزت ميزانية الشهر!';
-    else if(sp>=budgets[txnCur]*0.8)msg='انتبه: قرّبت من حد الميزانية';
+  if(txnType==='out'){
+    const mk=monthKey();
+    if(budgets[txnCur]>0){
+      const sp=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out'&&x.currency===txnCur).reduce((s,x)=>s+x.amount,0);
+      if(sp>budgets[txnCur])msg='انتبه: تجاوزت ميزانية الشهر!';
+      else if(sp>=budgets[txnCur]*0.8)msg='انتبه: قرّبت من حد الميزانية';
+    }
+    if(msg.indexOf('انتبه')!==0&&txnCur==='SYP'&&catBudgets[txnCat]>0){
+      const spC=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out'&&x.currency==='SYP'&&x.cat===txnCat).reduce((s,x)=>s+x.amount,0);
+      if(spC>catBudgets[txnCat])msg='انتبه: تجاوزت سقف "'+txnCat+'" هالشهر!';
+    }
   }
   editTxnId=null;toast(msg);
 }
@@ -1091,6 +1110,52 @@ function renderHistory(){
   }).join('');
 }
 
+/* ============ FX RATE (manual, offline) ============ */
+function effSpent(list){
+  const s=list.filter(x=>x.currency==='SYP').reduce((a,x)=>a+x.amount,0);
+  const u=list.filter(x=>x.currency==='USD').reduce((a,x)=>a+x.amount,0);
+  return fx.rate>0?s+u*fx.rate:s;
+}
+function openFx(){
+  openModal(`<h3>${ic('exchange')} سعر صرف الدولار</h3>
+  <p style="color:var(--muted);font-size:13px;margin:0 0 14px">قديش الدولار الواحد بالليرة اليوم؟ حدّثه وقت ما بدك — بيتخزن عجهازك وبيصير رصيدك الكلي يطلع برقم واحد.</p>
+  <label class="field"><span>1 دولار = ؟ ليرة</span><input class="inp" type="number" id="fxRate" inputmode="numeric" value="${fx.rate||''}" placeholder="مثلاً: 15000"></label>
+  <button class="btn primary" onclick="saveFx()">حفظ</button>
+  ${fx.rate?`<button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="clearFx()">شيل سعر الصرف</button>`:''}`);
+}
+function saveFx(){const r=+$('#fxRate').value;if(!r||r<=0){toast('دخّل سعر صحيح');return}
+  fx.rate=r;fx.updated=today();save.fx();closeModal();renderMoney();toast('انحفظ سعر الصرف')}
+function clearFx(){fx.rate=0;fx.updated='';save.fx();closeModal();renderMoney()}
+
+/* ============ INSIGHT (daily avg + forecast + last-month compare) ============ */
+function renderInsight(){
+  const el=$('#insightCard');if(!el)return;
+  const mk=monthKey();const now=new Date();
+  const day=now.getDate();
+  const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const mOut=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out');
+  const spent=effSpent(mOut);
+  if(!spent){el.style.display='none';el.innerHTML='';return}
+  const avg=spent/day,forecast=avg*dim;
+  const lm=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const lmk=lm.getFullYear()+'-'+pad(lm.getMonth()+1);
+  const lmDim=new Date(lm.getFullYear(),lm.getMonth()+1,0).getDate();
+  const lastSame=effSpent(txns.filter(x=>monthKey(x.date)===lmk&&x.type==='out'&&+x.date.slice(8,10)<=Math.min(day,lmDim)));
+  let cmp='';
+  if(lastSame>0){
+    const pct=Math.round((spent-lastSame)/lastSame*100);
+    const less=pct<=0;
+    cmp=`<div class="item"><div class="ic" style="color:${less?'var(--green)':'var(--amber)'}">${less?ic('trendDown'):ic('trend')}</div>
+      <div class="info"><b style="color:${less?'var(--green)':'var(--amber)'}">${less?'صرفك أقل من الشهر الماضي':'صرفك أكتر من الشهر الماضي'}</b>
+      <small>بنفس الفترة: ${fmt(Math.round(lastSame))} ← ${fmt(Math.round(spent))} ل.س (${pct>0?'+':''}${pct}%)</small></div></div>`;
+  }
+  el.style.display='';
+  el.innerHTML=`<h3>${ic('activity')} نبض جيبتك</h3>
+    <div class="item"><div class="ic">${ic('banknote')}</div><div class="info"><b>${fmt(Math.round(avg))} ل.س / يوم</b><small>متوسط صرفك اليومي هالشهر${fx.rate>0?' (الدولار محسوب بسعر الصرف)':''}</small></div></div>
+    <div class="item"><div class="ic">${ic('chart')}</div><div class="info"><b>≈ ${fmt(Math.round(forecast))} ل.س</b><small>توقع مصروف الشهر كامل عالوتيرة الحالية</small></div></div>
+    ${cmp}`;
+}
+
 function renderMoney(){
   const t=today(),mk=monthKey();
   const tin=txns.filter(x=>x.date===t&&x.type==='in'),tout=txns.filter(x=>x.date===t&&x.type==='out');
@@ -1098,8 +1163,21 @@ function renderMoney(){
   $('#mIncomeToday').innerHTML=fmt(sum(tin,'SYP'))+' <small style="font-size:11px">ل.س</small>'+(sum(tin,'USD')?' · '+fmt(sum(tin,'USD'))+'$':'');
   $('#mExpenseToday').innerHTML=fmt(sum(tout,'SYP'))+' <small style="font-size:11px">ل.س</small>'+(sum(tout,'USD')?' · '+fmt(sum(tout,'USD'))+'$':'');
   const mIn=txns.filter(x=>monthKey(x.date)===mk&&x.type==='in'),mOut=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out');
-  $('#mNetSYP').innerHTML=fmt(sum(mIn,'SYP')-sum(mOut,'SYP'))+' <small style="font-size:12px;color:var(--muted)">ل.س</small>';
-  $('#mNetUSD').innerHTML=fmt(sum(mIn,'USD')-sum(mOut,'USD'))+' <small style="font-size:12px;color:var(--muted)">$</small>';
+  const netS=sum(mIn,'SYP')-sum(mOut,'SYP'),netU=sum(mIn,'USD')-sum(mOut,'USD');
+  $('#mNetSYP').innerHTML=fmt(netS)+' <small style="font-size:12px;color:var(--muted)">ل.س</small>';
+  $('#mNetUSD').innerHTML=fmt(netU)+' <small style="font-size:12px;color:var(--muted)">$</small>';
+  const fxEl=$('#fxTotal');
+  if(fx.rate>0){
+    const tot=netS+netU*fx.rate;
+    fxEl.innerHTML=`<div style="margin-top:12px;padding:11px;background:var(--surface2);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div><small style="color:var(--muted);font-size:11px">الرصيد الكلي (محوّل عالليرة)</small>
+        <div style="font-weight:800;font-size:18px;color:${tot>=0?'var(--green)':'var(--red)'}">${tot>=0?'+':''}${fmt(Math.round(tot))} ل.س</div>
+        <small style="color:var(--muted);font-size:11px">السعر: ${fmt(fx.rate)} ل.س/$${fx.updated?' · '+fmtDate(fx.updated):''}</small></div>
+      <button class="btn sm" onclick="openFx()">${ic('exchange')} حدّث</button></div>`;
+  }else{
+    fxEl.innerHTML=`<button class="btn sm" style="margin-top:12px;width:100%" onclick="openFx()">${ic('exchange')} حدّد سعر الصرف ليطلع رصيدك الكلي برقم واحد</button>`;
+  }
+  renderInsight();
   // category breakdown (expenses SYP this month)
   const cats={};mOut.filter(x=>x.currency==='SYP').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amount);
   const arr=Object.entries(cats).sort((a,b)=>b[1]-a[1]);const totalC=arr.reduce((s,[,v])=>s+v,0);
@@ -1122,19 +1200,132 @@ function budgetHTML(){
     return `<div class="catbar"><div class="top"><span>${c==='SYP'?'ليرة':'دولار'}</span><b style="color:${col}">${fmt(sp)} / ${fmt(b)} ${lbl}</b></div>
       <div class="track"><div class="fill" style="width:${pct}%;background:${col}"></div></div></div>`;
   }).join('');
-  const has=budgets.SYP>0||budgets.USD>0;
+  const catRows=Object.entries(catBudgets).map(([c,b])=>{
+    const sp=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out'&&x.currency==='SYP'&&x.cat===c).reduce((s,x)=>s+x.amount,0);
+    const pct=Math.min(sp/b*100,100);const col=sp>b?'var(--red)':sp>=b*0.8?'var(--amber)':'var(--green)';
+    return `<div class="catbar"><div class="top"><span style="display:inline-flex;align-items:center;gap:6px">${catIcon(c)} ${esc(c)}</span><b style="color:${col}">${fmt(sp)} / ${fmt(b)}</b></div>
+      <div class="track"><div class="fill" style="width:${pct}%;background:${col}"></div></div></div>`;
+  }).join('');
+  const has=budgets.SYP>0||budgets.USD>0||catRows;
   return `<div class="card"><h3><span style="color:var(--amber);display:flex">${ic('target')}</span> ميزانية الشهر</h3>
-    ${rows||'<div class="empty">حدّد سقف للمصاريف وتابع التزامك فيه</div>'}
+    ${rows}${catRows?`<div style="font-size:12px;color:var(--muted);margin:${rows?'10px':'0'} 0 6px">سقوف التصنيفات (بالليرة)</div>${catRows}`:''}
+    ${has?'':'<div class="empty">حدّد سقف للمصاريف وتابع التزامك فيه</div>'}
     <button class="btn" style="margin-top:8px" onclick="openBudget()">${has?'عدّل الميزانية':'+ حدّد ميزانية'}</button></div>`;
 }
 function openBudget(){
+  const cats=effCats('out');
   openModal(`<h3>${ic('target')} ميزانية الشهر</h3>
-  <p style="color:var(--muted);font-size:13px;margin:0 0 14px">حدّ أقصى للمصاريف بالشهر. حط 0 إذا ما بدك.</p>
-  <label class="field"><span>الحد بالليرة</span><input class="inp" type="number" id="bgS" value="${budgets.SYP||''}" inputmode="numeric" placeholder="0"></label>
-  <label class="field"><span>الحد بالدولار</span><input class="inp" type="number" id="bgU" value="${budgets.USD||''}" inputmode="numeric" placeholder="0"></label>
-  <button class="btn primary" onclick="saveBudget()">حفظ</button>`);
+  <p style="color:var(--muted);font-size:13px;margin:0 0 14px">حدّ أقصى عام للمصاريف بالشهر. حط 0 أو فرّغه إذا ما بدك.</p>
+  <div class="row">
+    <label class="field"><span>الحد بالليرة</span><input class="inp" type="number" id="bgS" value="${budgets.SYP||''}" inputmode="numeric" placeholder="0"></label>
+    <label class="field"><span>الحد بالدولار</span><input class="inp" type="number" id="bgU" value="${budgets.USD||''}" inputmode="numeric" placeholder="0"></label>
+  </div>
+  <div style="font-size:12px;color:var(--muted);margin:4px 0 10px">سقف لكل تصنيف (بالليرة) — اتركه فاضي إذا ما بدك</div>
+  <div style="max-height:32vh;overflow:auto" id="catBudList">
+    ${cats.map((c,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span style="flex:1;display:inline-flex;align-items:center;gap:6px;font-size:13px">${catIcon(c)} ${esc(c)}</span>
+      <input class="inp" type="number" inputmode="numeric" data-cat="${i}" style="width:130px;padding:9px 10px" value="${catBudgets[c]||''}" placeholder="—">
+    </div>`).join('')}
+  </div>
+  <button class="btn primary" style="margin-top:10px" onclick="saveBudget()">حفظ</button>`);
 }
-function saveBudget(){budgets.SYP=+$('#bgS').value||0;budgets.USD=+$('#bgU').value||0;save.budgets();closeModal();renderMoney();toast('انحفظت الميزانية')}
+function saveBudget(){
+  budgets.SYP=+$('#bgS').value||0;budgets.USD=+$('#bgU').value||0;save.budgets();
+  const cats=effCats('out');const nb={};
+  document.querySelectorAll('#catBudList input[data-cat]').forEach(inp=>{const c=cats[+inp.dataset.cat];const v=+inp.value;if(c&&v>0)nb[c]=v});
+  catBudgets=nb;save.catBudgets();
+  closeModal();renderMoney();toast('انحفظت الميزانية')}
+
+/* ============ DEBTS ============ */
+let editDebtId=null,debtCur='SYP',debtDir='lent';
+function openDebts(){
+  const open=debts.filter(d=>!d.settled);
+  const sumBy=(dir,cur)=>open.filter(d=>d.dir===dir&&d.currency===cur).reduce((s,d)=>s+d.amount,0);
+  const fmtPair=dir=>{const s=sumBy(dir,'SYP'),u=sumBy(dir,'USD');const p=[];if(s)p.push(fmt(s)+' ل.س');if(u)p.push(fmt(u)+'$');return p.length?p.join(' + '):'0'};
+  const rows=debts.length?[...debts].sort((a,b)=>(a.settled===b.settled)?0:(a.settled?1:-1)).map(d=>`
+    <div class="item" style="${d.settled?'opacity:.45':''}">
+      <div class="ic" style="color:${d.dir==='lent'?'var(--green)':'var(--red)'}">${d.dir==='lent'?ic('inArrow'):ic('outArrow')}</div>
+      <div class="info" onclick="openDebtForm('${d.id}')" style="cursor:pointer"><b>${esc(d.person)}</b>
+        <small>${d.dir==='lent'?'إلك':'عليك'} · ${fmt(d.amount)} ${d.currency==='SYP'?'ل.س':'$'}${d.note?' · '+esc(d.note):''}${d.settled?' · مسدد':''}</small></div>
+      ${d.settled?'':`<button class="chip" onclick="settleDebt('${d.id}')">${ic('check')} سُدّد</button>`}
+      <button class="del" onclick="delDebt('${d.id}')">${ic('trash')}</button>
+    </div>`).join(''):'<div class="empty">سجّل السلف والديون — إلك وعليك — لتضل متذكرها</div>';
+  openModal(`<h3>${ic('users')} دفتر الديون</h3>
+  <div class="grid2" style="margin-bottom:12px">
+    <div class="stat"><div class="k" style="color:var(--green)">إلك (معهم)</div><div class="v" style="font-size:15px;color:var(--green)">${fmtPair('lent')}</div></div>
+    <div class="stat"><div class="k" style="color:var(--red)">عليك (لازم تسدد)</div><div class="v" style="font-size:15px;color:var(--red)">${fmtPair('borrowed')}</div></div>
+  </div>
+  <div style="max-height:38vh;overflow:auto">${rows}</div>
+  <button class="btn primary" style="margin-top:12px" onclick="openDebtForm()">${ic('plus')} دين / سلفة جديدة</button>`);
+}
+function openDebtForm(id){
+  const d=id?debts.find(x=>x.id===id):null;editDebtId=d?id:null;
+  debtCur=d?d.currency:'SYP';debtDir=d?d.dir:'lent';
+  openModal(`<h3>${ic('users')} ${d?'تعديل دين':'دين / سلفة جديدة'}</h3>
+  <div class="seg" id="debtDirSeg" style="margin-bottom:12px">
+    <button class="${debtDir==='lent'?'on':''}" onclick="setDebtDir('lent')">${ic('inArrow')} إلي (دينتو)</button>
+    <button class="${debtDir==='borrowed'?'on':''}" onclick="setDebtDir('borrowed')">${ic('outArrow')} عليي (استلفت)</button></div>
+  <label class="field"><span>مين؟</span><input class="inp" id="debtPerson" placeholder="اسم الشخص" value="${d?esc(d.person):''}"></label>
+  <label class="field"><span>المبلغ</span><input class="inp" type="number" id="debtAmt" inputmode="decimal" value="${d?d.amount:''}"></label>
+  <div class="seg" style="margin-bottom:12px">
+    <button class="${debtCur==='SYP'?'on':''}" id="debtSYP" onclick="setDebtCur('SYP')">ليرة</button>
+    <button class="${debtCur==='USD'?'on':''}" id="debtUSD" onclick="setDebtCur('USD')">دولار</button></div>
+  <label class="field"><span>ملاحظة (اختياري)</span><input class="inp" id="debtNote" value="${d?esc(d.note||''):''}"></label>
+  <button class="btn primary" onclick="saveDebt()">حفظ</button>`);
+}
+function setDebtDir(v){debtDir=v;const s=$('#debtDirSeg');s.children[0].classList.toggle('on',v==='lent');s.children[1].classList.toggle('on',v==='borrowed')}
+function setDebtCur(c){debtCur=c;$('#debtSYP').classList.toggle('on',c==='SYP');$('#debtUSD').classList.toggle('on',c==='USD')}
+function saveDebt(){
+  const person=cleanName($('#debtPerson').value);const amt=+$('#debtAmt').value;
+  if(!person){toast('اكتب اسم الشخص');return}
+  if(!amt||amt<=0){toast('دخّل المبلغ');return}
+  const note=$('#debtNote').value.trim();
+  if(editDebtId){Object.assign(debts.find(x=>x.id===editDebtId),{person,amount:amt,currency:debtCur,dir:debtDir,note})}
+  else debts.unshift({id:uid(),person,amount:amt,currency:debtCur,dir:debtDir,note,date:today(),settled:false});
+  save.debts();editDebtId=null;openDebts();toast('انحفظ الدين')}
+function settleDebt(id){const d=debts.find(x=>x.id===id);d.settled=true;save.debts();buzz(12);openDebts();toast('تم التسديد — مبروك')}
+function delDebt(id){debts=debts.filter(x=>x.id!==id);save.debts();openDebts();toast('انمسح')}
+
+/* ============ MONTH STATEMENT (copy / share) ============ */
+function monthStatement(){
+  const mk=monthKey();const now=new Date();
+  const mIn=txns.filter(x=>monthKey(x.date)===mk&&x.type==='in'),mOut=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out');
+  const sum=(a,cur)=>a.filter(x=>x.currency===cur).reduce((s,x)=>s+x.amount,0);
+  const cats={};mOut.filter(x=>x.currency==='SYP').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amount);
+  const top=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const nS=sum(mIn,'SYP')-sum(mOut,'SYP'),nU=sum(mIn,'USD')-sum(mOut,'USD');
+  const L=[];
+  L.push('كشف جيبتي — '+AR_MONTHS[now.getMonth()]+' '+now.getFullYear());
+  L.push('─────────────');
+  L.push('الدخل: '+fmt(sum(mIn,'SYP'))+' ل.س'+(sum(mIn,'USD')?' + '+fmt(sum(mIn,'USD'))+'$':''));
+  L.push('المصروف: '+fmt(sum(mOut,'SYP'))+' ل.س'+(sum(mOut,'USD')?' + '+fmt(sum(mOut,'USD'))+'$':''));
+  L.push('الصافي: '+(nS>=0?'+':'')+fmt(nS)+' ل.س'+(nU?' · '+(nU>=0?'+':'')+fmt(nU)+'$':''));
+  if(fx.rate>0)L.push('الرصيد الكلي (سعر '+fmt(fx.rate)+'): '+fmt(Math.round(nS+nU*fx.rate))+' ل.س');
+  if(top.length){L.push('');L.push('أعلى المصاريف:');top.forEach(([c,v],i)=>L.push((i+1)+'. '+c+': '+fmt(v)+' ل.س'))}
+  L.push('');L.push('عدد الحركات: '+(mIn.length+mOut.length));
+  L.push('— من تطبيق G LIFE');
+  return L.join('\n');
+}
+function openStatement(){
+  openModal(`<h3>${ic('share')} كشف الشهر</h3>
+  <textarea class="inp" id="stmtTxt" rows="12" readonly style="font-size:13px;line-height:1.9">${esc(monthStatement())}</textarea>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" onclick="copyStatement()">${ic('copy')} نسخ</button>
+    <button class="btn primary" onclick="shareStatement()">${ic('share')} مشاركة</button>
+  </div>`);
+}
+async function copyStatement(){
+  const t=$('#stmtTxt');
+  try{await navigator.clipboard.writeText(t.value)}
+  catch(e){t.removeAttribute('readonly');t.select();try{document.execCommand('copy')}catch(_){}t.setAttribute('readonly','')}
+  toast('انتسخ الكشف')}
+async function shareStatement(){
+  const txt=$('#stmtTxt').value;
+  const SH=capPlug('Share');
+  if(SH&&SH.share){try{await SH.share({text:txt});return}catch(e){}}
+  if(navigator.share){try{await navigator.share({text:txt});return}catch(e){}}
+  copyStatement();
+}
 
 /* ============ DELETE ============ */
 function delItem(type,id){
@@ -1514,7 +1705,7 @@ $('#bioBtn').onclick=tryBio;
 /* ============ DATA ============ */
 function testNotif(){Notify.perm().then(ok=>{if(ok)Notify.fire('G LIFE','التذكيرات شغّالة تمام!');else toast('فعّل الإشعارات من إعدادات الجهاز')})}
 async function exportData(){
-  const data={profile,settings,water,meals,gym,sleep,weights,txns,notes,habits,habitLog,reminders,budgets,recurring,customCats,goals,exported:new Date().toISOString()};
+  const data={profile,settings,water,meals,gym,sleep,weights,txns,notes,habits,habitLog,reminders,budgets,recurring,customCats,goals,fx,debts,catBudgets,exported:new Date().toISOString()};
   const json=JSON.stringify(data,null,2);
   const fname='glife-backup-'+today()+'.json';
   const C=window.Capacitor;
