@@ -63,7 +63,7 @@ header.topbar{
   display:flex;align-items:center;justify-content:center;font-size:18px}
 .icon-btn.on{border-color:var(--accent);box-shadow:var(--glow)}
 
-main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 96px;-webkit-overflow-scrolling:touch}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 118px;-webkit-overflow-scrolling:touch}
 .screen{display:none}
 .screen.active{display:block}
 /* quick fade on tab switch — no sliding, no stagger */
@@ -196,9 +196,9 @@ select.inp{appearance:none}
 .catbar .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 
 /* Bottom nav */
-nav.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;padding:8px 12px calc(8px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(8,11,20,0),var(--bg) 45%)}
-[data-theme="light"] nav.tabs{background:linear-gradient(180deg,rgba(238,242,249,0),var(--bg) 45%)}
+nav.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;padding:30px 12px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(8,11,20,0),var(--bg) 58%)}
+[data-theme="light"] nav.tabs{background:linear-gradient(180deg,rgba(238,242,249,0),var(--bg) 58%)}
 nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;color:var(--muted);font-size:11.5px;font-weight:600;border-radius:14px}
 nav.tabs button .ti{font-size:20px;transition:.2s}
 nav.tabs button.on{color:var(--accent)}
@@ -470,6 +470,14 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
           <div><b>الاهتزاز عند اللمس</b><div style="color:var(--muted);font-size:12px">إحساس خفيف عند الضغط</div></div>
           <button class="chip" id="hapticToggle" onclick="toggleHaptics()">مفعّل</button>
         </div>
+        <div id="hapStrRow" style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div><b>شدة الاهتزاز</b><div style="color:var(--muted);font-size:12px">دوس وجرّبها مباشرة</div></div>
+          <div class="seg" style="width:auto" id="hapStrSeg">
+            <button onclick="setHapticStrength('soft')">خفيف</button>
+            <button onclick="setHapticStrength('mid')">وسط</button>
+            <button onclick="setHapticStrength('strong')">قوي</button>
+          </div>
+        </div>
       </div>
 
       <div class="sec-title"><i data-ico="lock"></i> الأمان</div>
@@ -660,14 +668,24 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 function buzz(p){
   try{
     if(settings.haptics===false)return;
+    const st=settings.hapticStrength||'mid'; // soft | mid | strong
     const H=capPlug('Haptics');
     if(H&&H.impact){
-      if(Array.isArray(p)){if(H.notification)H.notification({type:'SUCCESS'}).catch(function(){});else H.vibrate({duration:250}).catch(function(){})}
-      else if(p<=8)H.impact({style:'LIGHT'}).catch(function(){});
-      else H.impact({style:'MEDIUM'}).catch(function(){});
+      if(Array.isArray(p)){ // celebrations / unlock
+        if(st==='strong'&&H.vibrate)H.vibrate({duration:350}).catch(function(){});
+        else if(H.notification)H.notification({type:'SUCCESS'}).catch(function(){});
+        else H.vibrate({duration:200}).catch(function(){});
+      }else if(p<=8){ // small tap
+        H.impact({style:st==='strong'?'MEDIUM':'LIGHT'}).catch(function(){});
+      }else{ // action feedback
+        H.impact({style:st==='soft'?'LIGHT':st==='mid'?'MEDIUM':'HEAVY'}).catch(function(){});
+      }
       return;
     }
-    if(navigator.vibrate)navigator.vibrate(p);
+    if(navigator.vibrate){
+      const k=st==='soft'?0.5:st==='strong'?2:1;
+      navigator.vibrate(Array.isArray(p)?p.map(x=>Math.round(x*k)):Math.round(p*k));
+    }
   }catch(e){}
 }
 
@@ -1738,11 +1756,24 @@ function updateSecUI(){
   l.textContent=settings.lock?'مفعّل':'مطفّي';l.classList.toggle('on',settings.lock);
   b.textContent=settings.bio?'مفعّل':'مطفّي';b.classList.toggle('on',settings.bio);
   const hp=$('#hapticToggle');if(hp){hp.textContent=settings.haptics!==false?'مفعّل':'مطفّي';hp.classList.toggle('on',settings.haptics!==false)}
+  const seg=$('#hapStrSeg');
+  if(seg){
+    const v=settings.hapticStrength||'mid';
+    ['soft','mid','strong'].forEach((k,i)=>seg.children[i].classList.toggle('on',k===v));
+    $('#hapStrRow').style.opacity=settings.haptics!==false?'':'.4';
+  }
 }
 function toggleHaptics(){settings.haptics=settings.haptics===false;save.settings();updateSecUI();if(settings.haptics!==false)buzz(15)}
+function setHapticStrength(v){settings.hapticStrength=v;save.settings();updateSecUI();buzz(12)}
 /* Lock screen logic */
 let pinBuf='';
-function showLock(){$('#lock').classList.add('on');pinBuf='';drawPin();if(settings.bio)tryBio()}
+function showLock(fromInit){
+  $('#lock').classList.add('on');pinBuf='';drawPin();
+  if(settings.bio){
+    // عند فتح التطبيق: خلّي السبلاش يخلص وتبين شاشة الرمز بالشعار، وبعدين اطلب البصمة
+    if(fromInit)setTimeout(tryBio,1650);else tryBio();
+  }
+}
 function drawPin(){document.querySelectorAll('.pin-dots i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
 document.querySelectorAll('.pad button[data-k]').forEach(btn=>btn.onclick=()=>{
   const k=btn.dataset.k;
@@ -1842,7 +1873,7 @@ function init(){
   try{$('#topDate').textContent=fmtFull(new Date())}catch(e){}
   applyRecurring();
   fillProfile();updateSecUI();renderHealth();
-  if(settings.lock&&settings.pin)showLock();
+  if(settings.lock&&settings.pin)showLock(true);
   Notify.scheduleWater();Notify.scheduleReminders();
   setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('hide');setTimeout(()=>{s.style.display='none'},550)}},950);
   setTimeout(askNotifOnce,2200);           // بعد ما تبين الواجهة
