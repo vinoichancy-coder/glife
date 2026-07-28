@@ -358,6 +358,23 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
 
       <div class="card" id="bmiCard"></div>
 
+      <div class="sec-title"><i data-ico="pill"></i> أدويتي</div>
+      <div class="card">
+        <button class="btn primary" onclick="openMed()"><i data-ico="plus"></i> دواء جديد</button>
+        <div id="medList" style="margin-top:12px"></div>
+      </div>
+
+      <div class="sec-title"><i data-ico="sparkles"></i> نصائحي اليومية</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div><b>إشعار يومي بنصيحة</b><div style="color:var(--muted);font-size:12px">كل يوم نصيحة من عندك بالدور</div></div>
+          <button class="chip" id="tipsToggle" onclick="toggleTips()">مطفّي</button>
+        </div>
+        <label class="field"><span>وقت الإشعار</span><input class="inp" type="time" id="tipsTime" onchange="setTipsTime()"></label>
+        <button class="btn primary" onclick="openTip()"><i data-ico="plus"></i> نصيحة جديدة</button>
+        <div id="tipList" style="margin-top:12px"></div>
+      </div>
+
       <div class="sec-title"><i data-ico="list"></i> سجلاتك</div>
       <details class="card dcard">
         <summary><i data-ico="bed"></i> آخر نومات <span class="arr"><i data-ico="chevron"></i></span></summary>
@@ -553,7 +570,7 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
 /* ============ STORAGE (offline, phone-safe) ============ */
 /* localStorage is the fast primary store; every write is mirrored to Capacitor
    Preferences (native SharedPreferences) so data survives WebView storage wipes. */
-const ALL_KEYS=['profile','settings','water','meals','gym','sleep','weights','txns','notes','habits','habitLog','reminders','budgets','recurring','customCats','goals','fx','debts','catBudgets'];
+const ALL_KEYS=['profile','settings','water','meals','gym','sleep','weights','txns','notes','habits','habitLog','reminders','budgets','recurring','customCats','goals','fx','debts','catBudgets','meds','tips'];
 function capPlug(name){const C=window.Capacitor;return (C&&C.Plugins&&C.Plugins[name])||null}
 function mirrorPref(k,s){const p=capPlug('Preferences');if(p&&p.set){p.set({key:k,value:s}).catch(function(){})}}
 const Store={mem:{},get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return (k in this.mem)?this.mem[k]:d}},
@@ -709,8 +726,10 @@ let goals=Store.get('goals',[]);
 let fx=Store.get('fx',{rate:0,updated:''});
 let debts=Store.get('debts',[]);
 let catBudgets=Store.get('catBudgets',{});
+let meds=Store.get('meds',[]);
+let tips=Store.get('tips',{list:[],hour:20,minute:0,enabled:false});
 
-const save={fx:()=>Store.set('fx',fx),debts:()=>Store.set('debts',debts),catBudgets:()=>Store.set('catBudgets',catBudgets),goals:()=>Store.set('goals',goals),recurring:()=>Store.set('recurring',recurring),customCats:()=>Store.set('customCats',customCats),budgets:()=>Store.set('budgets',budgets),notes:()=>Store.set('notes',notes),habits:()=>Store.set('habits',habits),habitLog:()=>Store.set('habitLog',habitLog),reminders:()=>Store.set('reminders',reminders),profile:()=>Store.set('profile',profile),settings:()=>Store.set('settings',settings),
+const save={meds:()=>Store.set('meds',meds),tips:()=>Store.set('tips',tips),fx:()=>Store.set('fx',fx),debts:()=>Store.set('debts',debts),catBudgets:()=>Store.set('catBudgets',catBudgets),goals:()=>Store.set('goals',goals),recurring:()=>Store.set('recurring',recurring),customCats:()=>Store.set('customCats',customCats),budgets:()=>Store.set('budgets',budgets),notes:()=>Store.set('notes',notes),habits:()=>Store.set('habits',habits),habitLog:()=>Store.set('habitLog',habitLog),reminders:()=>Store.set('reminders',reminders),profile:()=>Store.set('profile',profile),settings:()=>Store.set('settings',settings),
 water:()=>Store.set('water',water),meals:()=>Store.set('meals',meals),gym:()=>Store.set('gym',gym),
 sleep:()=>Store.set('sleep',sleep),weights:()=>Store.set('weights',weights),txns:()=>Store.set('txns',txns)};
 
@@ -752,6 +771,32 @@ const Notify={
         const days=(r.days&&r.days.length)?r.days:[0,1,2,3,4,5,6];
         days.forEach((d,di)=>list.push({id:3000+ri*7+di,title:r.title,body:'تذكير من G LIFE',schedule:{on:{weekday:d+1,hour:r.hour,minute:r.minute},repeats:true,allowWhileIdle:true}}));
       });
+      if(list.length)await c.schedule({notifications:list});
+    }catch(e){}
+  },
+  async scheduleMedsTips(){
+    const c=this.cap();if(!c)return;
+    try{
+      const ids=[];for(let i=4000;i<4200;i++)ids.push({id:i});for(let i=5000;i<5100;i++)ids.push({id:i});
+      await c.cancel({notifications:ids});
+      const list=[];
+      meds.slice(0,50).forEach((m,mi)=>{
+        if(m.enabled===false)return;
+        (m.times||[]).slice(0,4).forEach((t,ti)=>{
+          list.push({id:4000+mi*4+ti,title:'وقت الدوا: '+m.name,
+            body:m.dose?('الجرعة: '+m.dose):'صحتك أهم — خود دواك عالوقت',
+            schedule:{on:{hour:t.hour,minute:t.minute},repeats:true,allowWhileIdle:true}});
+        });
+      });
+      if(tips.enabled&&tips.list.length){
+        const now=new Date();
+        for(let d=0;d<30;d++){
+          const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,tips.hour,tips.minute,0);
+          if(dt<=now)continue;
+          const tip=tips.list[Math.floor(dt.getTime()/86400000)%tips.list.length];
+          list.push({id:5000+d,title:'نصيحة اليوم',body:tip.text,schedule:{at:dt,allowWhileIdle:true}});
+        }
+      }
       if(list.length)await c.schedule({notifications:list});
     }catch(e){}
   }
@@ -1630,12 +1675,99 @@ function monthlyReport(){
   </div>`;
 }
 
+/* ============ MEDICATIONS ============ */
+let editMedId=null;
+function renderMeds(){
+  const el=$('#medList');if(!el)return;
+  el.innerHTML=meds.length?meds.map(m=>{
+    const times=(m.times||[]).map(t=>pad(t.hour)+':'+pad(t.minute)).join(' · ');
+    const off=m.enabled===false;
+    return `<div class="item">
+      <div class="ic" style="${off?'opacity:.4':''}">${ic('pill')}</div>
+      <div class="info" onclick="openMed('${m.id}')" style="cursor:pointer"><b>${esc(m.name)}</b>
+        <small>${m.dose?esc(m.dose)+' · ':''}${times||'بدون وقت'} · كل يوم</small></div>
+      <button class="chip ${off?'':'on'}" onclick="toggleMed('${m.id}')">${off?'مطفّي':'مفعّل'}</button>
+      <button class="del" onclick="delMed('${m.id}')">${ic('trash')}</button>
+    </div>`;}).join(''):'<div class="empty">ضيف أدويتك وأوقاتها وبيوصلك إشعار بوقت كل جرعة</div>';
+}
+function openMed(id){
+  const m=id?meds.find(x=>x.id===id):null;editMedId=m?id:null;
+  const t=i=>(m&&m.times&&m.times[i])?pad(m.times[i].hour)+':'+pad(m.times[i].minute):'';
+  openModal(`<h3>${ic('pill')} ${m?'تعديل دواء':'دواء جديد'}</h3>
+  <label class="field"><span>اسم الدوا</span><input class="inp" id="medName" placeholder="مثلاً: فيتامين D" value="${m?esc(m.name):''}"></label>
+  <label class="field"><span>الجرعة / ملاحظة (اختياري)</span><input class="inp" id="medDose" placeholder="مثلاً: حبة وحدة بعد الأكل" value="${m?esc(m.dose||''):''}"></label>
+  <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">أوقات التذكير — عبّي يلي بدك ياه (لحد 3 مرات باليوم)</span>
+  <div class="row" style="margin-bottom:14px">
+    <input class="inp" type="time" id="medT1" value="${t(0)||'08:00'}">
+    <input class="inp" type="time" id="medT2" value="${t(1)}">
+    <input class="inp" type="time" id="medT3" value="${t(2)}">
+  </div>
+  <button class="btn primary" onclick="saveMed()">حفظ وتفعيل التذكير</button>
+  ${m?`<button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="delMed('${m.id}');closeModal()">${ic('trash')} حذف الدوا</button>`:''}`);
+}
+async function saveMed(){
+  const name=$('#medName').value.trim();if(!name){toast('اكتب اسم الدوا');return}
+  const times=[];
+  ['medT1','medT2','medT3'].forEach(tid=>{
+    const v=$('#'+tid).value;if(!v)return;
+    const [h,mn]=v.split(':').map(Number);
+    if(!times.some(x=>x.hour===h&&x.minute===mn))times.push({hour:h,minute:mn});
+  });
+  if(!times.length){toast('حدد وقت عالأقل');return}
+  const dose=$('#medDose').value.trim();
+  if(editMedId){Object.assign(meds.find(x=>x.id===editMedId),{name,dose,times})}
+  else meds.push({id:uid(),name,dose,times,enabled:true});
+  save.meds();editMedId=null;closeModal();renderMeds();
+  await Notify.perm();await Notify.scheduleMedsTips();
+  toast('انحفظ الدوا وتفعّل تذكيره');
+}
+function toggleMed(id){const m=meds.find(x=>x.id===id);m.enabled=m.enabled===false;save.meds();renderMeds();Notify.scheduleMedsTips()}
+function delMed(id){meds=meds.filter(x=>x.id!==id);save.meds();renderMeds();Notify.scheduleMedsTips();toast('انمسح')}
+
+/* ============ DAILY TIPS (rotating) ============ */
+function renderTips(){
+  const el=$('#tipList');if(!el)return;
+  const tg=$('#tipsToggle');
+  tg.textContent=tips.enabled?'مفعّل':'مطفّي';tg.classList.toggle('on',!!tips.enabled);
+  $('#tipsTime').value=pad(tips.hour)+':'+pad(tips.minute);
+  el.innerHTML=tips.list.length?tips.list.map((t,i)=>`<div class="item">
+    <div class="ic">${ic('sparkles')}</div>
+    <div class="info"><b style="font-weight:600;font-size:13px;white-space:normal">${esc(t.text)}</b></div>
+    <button class="del" onclick="delTip(${i})">${ic('trash')}</button>
+  </div>`).join(''):'<div class="empty">اكتب نصائحك — كل يوم بتوصلك وحدة منهن بالدور</div>';
+}
+function openTip(){
+  openModal(`<h3>${ic('sparkles')} نصيحة جديدة</h3>
+  <label class="field"><span>النصيحة</span><textarea class="inp" id="tipText" rows="3" placeholder="مثلاً: اشرب كاسة مي أول ما تفيق"></textarea></label>
+  <button class="btn primary" onclick="saveTip()">إضافة</button>`);
+}
+async function saveTip(){
+  const text=$('#tipText').value.trim();if(!text){toast('اكتب النصيحة');return}
+  tips.list.push({id:uid(),text});save.tips();closeModal();renderTips();
+  if(tips.enabled){await Notify.scheduleMedsTips()}
+  toast('انضافت النصيحة');
+}
+function delTip(i){tips.list.splice(i,1);save.tips();renderTips();Notify.scheduleMedsTips()}
+async function toggleTips(){
+  if(!tips.enabled&&!tips.list.length){toast('ضيف نصيحة عالأقل قبل التفعيل');return}
+  tips.enabled=!tips.enabled;save.tips();renderTips();
+  if(tips.enabled){await Notify.perm()}
+  await Notify.scheduleMedsTips();
+  toast(tips.enabled?'رح توصلك نصيحة كل يوم':'انطفت النصائح');
+}
+function setTipsTime(){
+  const v=$('#tipsTime').value;if(!v)return;
+  const [h,mn]=v.split(':').map(Number);
+  tips.hour=h;tips.minute=mn;save.tips();Notify.scheduleMedsTips();
+  toast('انحفظ الوقت');
+}
+
 /* ============ HEALTH STATS ============ */
 function renderHealthStats(){
   const sl=sleep[0];$('#stSleep').innerHTML=sl?sl.hours+' <small>ساعة</small>':'—';
   const wt=weights[weights.length-1];$('#stWeight').innerHTML=wt?wt.kg+' <small>كغ</small>':'—';
 }
-function renderHealth(){renderStreaks();renderWater();renderGym();renderSleep();renderWeight();renderMeals();renderHealthStats();renderBMI()}
+function renderHealth(){renderStreaks();renderWater();renderGym();renderSleep();renderWeight();renderMeals();renderHealthStats();renderBMI();renderMeds();renderTips()}
 function bmiInfo(){
   const h=+profile.height,w=+profile.weight;
   if(!h||!w)return null;
@@ -1799,7 +1931,7 @@ $('#bioBtn').onclick=tryBio;
 /* ============ DATA ============ */
 function testNotif(){Notify.perm().then(ok=>{if(ok)Notify.fire('G LIFE','التذكيرات شغّالة تمام!');else toast('فعّل الإشعارات من إعدادات الجهاز')})}
 async function exportData(){
-  const data={profile,settings,water,meals,gym,sleep,weights,txns,notes,habits,habitLog,reminders,budgets,recurring,customCats,goals,fx,debts,catBudgets,exported:new Date().toISOString()};
+  const data={profile,settings,water,meals,gym,sleep,weights,txns,notes,habits,habitLog,reminders,budgets,recurring,customCats,goals,fx,debts,catBudgets,meds,tips,exported:new Date().toISOString()};
   const json=JSON.stringify(data,null,2);
   const fname='glife-backup-'+today()+'.json';
   const C=window.Capacitor;
@@ -1874,7 +2006,7 @@ function init(){
   applyRecurring();
   fillProfile();updateSecUI();renderHealth();
   if(settings.lock&&settings.pin)showLock(true);
-  Notify.scheduleWater();Notify.scheduleReminders();
+  Notify.scheduleWater();Notify.scheduleReminders();Notify.scheduleMedsTips();
   setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('hide');setTimeout(()=>{s.style.display='none'},550)}},950);
   setTimeout(askNotifOnce,2200);           // بعد ما تبين الواجهة
   if(fx.auto)setTimeout(()=>fetchFxOnline(true),1500); // تحديث صامت لسعر الصرف
