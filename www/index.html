@@ -87,7 +87,25 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 96px;-webkit-over
   padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
 .card h3{margin:0 0 12px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
 .card h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:var(--glow)}
-.sec-title{font-size:13px;color:var(--muted);margin:18px 4px 8px;font-weight:600;letter-spacing:.3px}
+.sec-title{font-size:13px;color:var(--muted);margin:18px 4px 8px;font-weight:600;letter-spacing:.3px;display:flex;align-items:center;gap:7px}
+
+/* unified SVG icons */
+.ico{width:1.2em;height:1.2em;flex-shrink:0;vertical-align:-.24em}
+.card h3 .ico,.sec-title .ico,details.dcard summary>.ico{width:17px;height:17px;color:var(--accent)}
+nav.tabs .ti{display:flex;align-items:center;justify-content:center}
+nav.tabs .ti .ico{width:21px;height:21px}
+.icon-btn .ico{width:19px;height:19px}
+.btn .ico{width:18px;height:18px}
+.btn.sm .ico{width:15px;height:15px}
+.item .ic .ico{width:19px;height:19px}
+.ic{color:var(--accent)}
+.stat .k{display:flex;align-items:center;gap:6px}
+.stat .k .ico{width:14px;height:14px;color:var(--accent)}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip .ico{width:15px;height:15px}
+.del .ico{width:18px;height:18px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button .ico{width:15px;height:15px}
 
 /* collapsible record cards */
 details.dcard{padding:0}
@@ -262,7 +280,7 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
 <!-- INTRO SPLASH -->
 <div id="splash">
   <div class="logo-wrap"><span class="glow"></span><img src="logo-mark.png" alt="G LIFE" /></div>
-  <div class="tagline">نظّم حياتك… يوم بيوم 🌿</div>
+  <div class="tagline">نظّم حياتك… يوم بيوم</div>
   <div class="loader"><i></i></div>
 </div>
 
@@ -275,7 +293,7 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
     <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
     <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
     <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
-    <button id="bioBtn" style="font-size:20px">👆</button><button data-k="0">0</button><button data-k="del">⌫</button>
+    <button id="bioBtn"><i data-ico="fingerprint"></i></button><button data-k="0">0</button><button data-k="del">⌫</button>
   </div>
 </div>
 
@@ -286,8 +304,8 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
     <div class="avatar" id="topAvatar">G</div>
     <div class="hello"><small id="topDate">يومك الحلو يبلش هون</small><b id="topName">أهلاً فيك</b></div>
     <div class="spacer"></div>
-    <button class="icon-btn" id="themeBtn">🌙</button>
-    <button class="icon-btn" id="settingsBtn" onclick="go('settings')">⚙️</button>
+    <button class="icon-btn" id="themeBtn"><i data-ico="moon"></i></button>
+    <button class="icon-btn" id="settingsBtn" onclick="go('settings')"><i data-ico="settings"></i></button>
   </header>
 
   <main>
@@ -295,7 +313,7 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
     <section class="screen active" id="s-health">
       <div class="card" id="streakCard"></div>
       <div class="card">
-        <h3><span class="dot"></span> شرب المي</h3>
+        <h3><i data-ico="droplet"></i> شرب المي</h3>
         <div class="water-wrap">
           <div class="ring">
             <svg width="120" height="120" viewBox="0 0 120 120">
@@ -308,49 +326,49 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
             <div class="center"><b id="waterCount">0</b><small id="waterGoalLbl">/ 8 كاسة</small></div>
           </div>
           <div class="water-actions">
-            <button class="btn primary" onclick="addWater(1)">+ كاسة مي 💧</button>
+            <button class="btn primary" onclick="addWater(1)"><i data-ico="plus"></i> كاسة مي</button>
             <div class="row">
-              <button class="btn sm" onclick="addWater(-1)">−</button>
-              <button class="btn sm" onclick="openWaterSettings()">⚙️ الإعدادات</button>
+              <button class="btn sm" onclick="addWater(-1)"><i data-ico="minus"></i></button>
+              <button class="btn sm" onclick="openWaterSettings()"><i data-ico="settings"></i> الإعدادات</button>
             </div>
           </div>
         </div>
       </div>
 
       <div class="grid2">
-        <div class="stat"><div class="k">💤 آخر نومة</div><div class="v" id="stSleep">—</div></div>
-        <div class="stat"><div class="k">⚖️ وزنك</div><div class="v" id="stWeight">—</div></div>
+        <div class="stat"><div class="k"><i data-ico="bed"></i> آخر نومة</div><div class="v" id="stSleep">—</div></div>
+        <div class="stat"><div class="k"><i data-ico="weight"></i> وزنك</div><div class="v" id="stWeight">—</div></div>
       </div>
 
-      <div class="sec-title">🏋️ الجيم — هالأسبوع</div>
+      <div class="sec-title"><i data-ico="dumbbell"></i> الجيم — هالأسبوع</div>
       <div class="card">
         <div class="week" id="gymWeek"></div>
         <div class="row" style="margin-top:14px">
-          <button class="btn green" onclick="markGym(true)">✅ رحت اليوم</button>
-          <button class="btn" onclick="markGym(false)">❌ ما رحت</button>
+          <button class="btn green" onclick="markGym(true)"><i data-ico="check"></i> رحت اليوم</button>
+          <button class="btn" onclick="markGym(false)"><i data-ico="x"></i> ما رحت</button>
         </div>
       </div>
 
-      <div class="sec-title">⚡ تسجيل سريع</div>
+      <div class="sec-title"><i data-ico="zap"></i> تسجيل سريع</div>
       <div class="row" style="margin-bottom:14px">
-        <button class="btn" onclick="openSleep()">😴 نومة</button>
-        <button class="btn" onclick="openWeight()">⚖️ وزن</button>
-        <button class="btn" onclick="openMeal()">🍽️ أكلة</button>
+        <button class="btn" onclick="openSleep()"><i data-ico="bed"></i> نومة</button>
+        <button class="btn" onclick="openWeight()"><i data-ico="weight"></i> وزن</button>
+        <button class="btn" onclick="openMeal()"><i data-ico="utensils"></i> أكلة</button>
       </div>
 
       <div class="card" id="bmiCard"></div>
 
-      <div class="sec-title">📋 سجلاتك</div>
+      <div class="sec-title"><i data-ico="list"></i> سجلاتك</div>
       <details class="card dcard">
-        <summary>😴 آخر نومات <span class="arr">▾</span></summary>
+        <summary><i data-ico="bed"></i> آخر نومات <span class="arr"><i data-ico="chevron"></i></span></summary>
         <div class="dbody" id="sleepList"></div>
       </details>
       <details class="card dcard">
-        <summary>⚖️ تغيّر الوزن <span class="arr">▾</span></summary>
+        <summary><i data-ico="weight"></i> تغيّر الوزن <span class="arr"><i data-ico="chevron"></i></span></summary>
         <div class="dbody" id="weightChart"></div>
       </details>
       <details class="card dcard">
-        <summary>🍽️ أكل اليوم <span class="arr">▾</span></summary>
+        <summary><i data-ico="utensils"></i> أكل اليوم <span class="arr"><i data-ico="chevron"></i></span></summary>
         <div class="dbody" id="mealList"></div>
       </details>
     </section>
@@ -358,11 +376,11 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
     <!-- ============ جيبتي ============ -->
     <section class="screen" id="s-money">
       <div class="grid2">
-        <div class="stat"><div class="k">📥 دخل اليوم</div><div class="v" style="color:var(--green)" id="mIncomeToday">0</div></div>
-        <div class="stat"><div class="k">📤 مصروف اليوم</div><div class="v" style="color:var(--red)" id="mExpenseToday">0</div></div>
+        <div class="stat"><div class="k"><i data-ico="inArrow"></i> دخل اليوم</div><div class="v" style="color:var(--green)" id="mIncomeToday">0</div></div>
+        <div class="stat"><div class="k"><i data-ico="outArrow"></i> مصروف اليوم</div><div class="v" style="color:var(--red)" id="mExpenseToday">0</div></div>
       </div>
       <div class="card">
-        <h3><span class="dot"></span> رصيد هالشهر</h3>
+        <h3><i data-ico="wallet"></i> رصيد هالشهر</h3>
         <div style="display:flex;justify-content:space-between;align-items:baseline">
           <div><small style="color:var(--muted);font-size:12px">صافي (ليرة)</small>
             <div style="font-size:24px;font-weight:800" id="mNetSYP">0</div></div>
@@ -373,16 +391,16 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
 
       <div id="budgetCard"></div>
 
-      <button class="btn primary" onclick="openTxn()" style="margin-bottom:14px">+ سجّل حركة (دخل / مصروف)</button>
+      <button class="btn primary" onclick="openTxn()" style="margin-bottom:14px"><i data-ico="plus"></i> سجّل حركة (دخل / مصروف)</button>
 
-      <div class="sec-title">📊 وين رايحة مصاريفك — هالشهر</div>
+      <div class="sec-title"><i data-ico="pie"></i> وين رايحة مصاريفك — هالشهر</div>
       <div class="card" id="catBreak"><div class="empty">لسا ما في مصاريف مسجلة</div></div>
 
-      <div class="sec-title">🧾 حركات اليوم</div>
+      <div class="sec-title"><i data-ico="receipt"></i> حركات اليوم</div>
       <div class="card"><div id="txnList"></div></div>
-      <button class="btn" onclick="openHistory()">📜 كل الحركات + بحث</button>
-      <button class="btn" onclick="openRecurring()" style="margin-top:10px">🔁 المعاملات المتكررة</button>
-      <button class="btn" onclick="openGoals()" style="margin-top:10px">🎯 أهداف الادخار</button>
+      <button class="btn" onclick="openHistory()"><i data-ico="history"></i> كل الحركات + بحث</button>
+      <button class="btn" onclick="openRecurring()" style="margin-top:10px"><i data-ico="repeat"></i> المعاملات المتكررة</button>
+      <button class="btn" onclick="openGoals()" style="margin-top:10px"><i data-ico="target"></i> أهداف الادخار</button>
     </section>
 
     <!-- ============ التقارير ============ -->
@@ -390,35 +408,35 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
       <div class="seg" style="margin-bottom:14px">
         <button id="rDaily" class="on" onclick="switchReport('daily')">يومي</button>
         <button id="rMonthly" onclick="switchReport('monthly')">شهري</button>
-        <button id="rCharts" onclick="switchReport('charts')">📈 رسوم</button>
+        <button id="rCharts" onclick="switchReport('charts')">رسوم بيانية</button>
       </div>
       <div id="reportBody"></div>
     </section>
 
     <!-- ============ روتيني ============ -->
     <section class="screen" id="s-routine">
-      <div class="sec-title">✅ روتيني اليومي</div>
+      <div class="sec-title"><i data-ico="checkCircle"></i> روتيني اليومي</div>
       <div class="card">
-        <button class="btn primary" onclick="openHabit()">+ عادة جديدة</button>
+        <button class="btn primary" onclick="openHabit()"><i data-ico="plus"></i> عادة جديدة</button>
         <div id="habitList" style="margin-top:12px"></div>
       </div>
-      <div class="sec-title">⏰ تذكيراتي</div>
+      <div class="sec-title"><i data-ico="bell"></i> تذكيراتي</div>
       <div class="card">
-        <button class="btn primary" onclick="openReminder()">+ تذكير جديد</button>
+        <button class="btn primary" onclick="openReminder()"><i data-ico="plus"></i> تذكير جديد</button>
         <div id="reminderList" style="margin-top:12px"></div>
       </div>
     </section>
 
     <!-- ============ ملاحظات ============ -->
     <section class="screen" id="s-notes">
-      <button class="btn primary" onclick="openNote()" style="margin-bottom:12px">+ ملاحظة جديدة</button>
-      <input class="inp" id="noteSearch" placeholder="🔍 دوّر بملاحظاتك" oninput="renderNotes()" style="margin-bottom:14px">
+      <button class="btn primary" onclick="openNote()" style="margin-bottom:12px"><i data-ico="plus"></i> ملاحظة جديدة</button>
+      <input class="inp" id="noteSearch" placeholder="دوّر بملاحظاتك" oninput="renderNotes()" style="margin-bottom:14px">
       <div class="notes-grid" id="notesGrid"></div>
     </section>
 
     <!-- ============ الإعدادات ============ -->
     <section class="screen" id="s-settings">
-      <div class="sec-title">👤 ملفّك</div>
+      <div class="sec-title"><i data-ico="user"></i> ملفّك</div>
       <div class="card">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
           <label style="cursor:pointer">
@@ -437,19 +455,19 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
         <button class="btn primary" onclick="saveProfile()">حفظ الملف</button>
       </div>
 
-      <div class="sec-title">🎨 المظهر</div>
+      <div class="sec-title"><i data-ico="palette"></i> المظهر</div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div><b>الوضع الليلي / النهاري</b><div style="color:var(--muted);font-size:12px">بدّل شكل التطبيق</div></div>
-          <div class="seg" style="width:auto"><button id="thDark" class="on" onclick="setTheme('dark')">🌙</button><button id="thLight" onclick="setTheme('light')">☀️</button></div>
+          <div class="seg" style="width:auto"><button id="thDark" class="on" onclick="setTheme('dark')"><i data-ico="moon"></i></button><button id="thLight" onclick="setTheme('light')"><i data-ico="sun"></i></button></div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
-          <div><b>📳 الاهتزاز عند اللمس</b><div style="color:var(--muted);font-size:12px">إحساس خفيف عند الضغط</div></div>
+          <div><b>الاهتزاز عند اللمس</b><div style="color:var(--muted);font-size:12px">إحساس خفيف عند الضغط</div></div>
           <button class="chip" id="hapticToggle" onclick="toggleHaptics()">مفعّل</button>
         </div>
       </div>
 
-      <div class="sec-title">🔒 الأمان</div>
+      <div class="sec-title"><i data-ico="lock"></i> الأمان</div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
           <div><b>قفل التطبيق</b><div style="color:var(--muted);font-size:12px">رمز عند فتح التطبيق</div></div>
@@ -461,23 +479,23 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
         </div>
       </div>
 
-      <div class="sec-title">💧 تذكير المي</div>
+      <div class="sec-title"><i data-ico="droplet"></i> تذكير المي</div>
       <div class="card">
-        <button class="btn" onclick="openWaterSettings()">⚙️ عدّل مواعيد تذكير المي</button>
-        <button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="testNotif()">🔔 جرّب إشعار الآن</button>
+        <button class="btn" onclick="openWaterSettings()"><i data-ico="settings"></i> عدّل مواعيد تذكير المي</button>
+        <button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="testNotif()"><i data-ico="bell"></i> جرّب إشعار الآن</button>
       </div>
 
-      <div class="sec-title">🏷️ التصنيفات</div>
+      <div class="sec-title"><i data-ico="tag"></i> التصنيفات</div>
       <div class="card">
-        <button class="btn" onclick="openCatManager()">🏷️ إدارة تصنيفات جيبتي</button>
+        <button class="btn" onclick="openCatManager()"><i data-ico="tag"></i> إدارة تصنيفات جيبتي</button>
       </div>
 
-      <div class="sec-title">🗄️ البيانات</div>
+      <div class="sec-title"><i data-ico="database"></i> البيانات</div>
       <div class="card">
-        <button class="btn" onclick="exportData()">📤 تصدير نسخة احتياطية</button>
-        <label class="btn" style="margin-top:10px;display:flex;cursor:pointer">📥 استرجاع نسخة احتياطية
+        <button class="btn" onclick="exportData()"><i data-ico="upload"></i> تصدير نسخة احتياطية</button>
+        <label class="btn" style="margin-top:10px;display:flex;cursor:pointer"><i data-ico="download"></i> استرجاع نسخة احتياطية
           <input type="file" accept="application/json,.json" id="importInp" hidden></label>
-        <button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="resetAll()">🗑️ مسح كل البيانات</button>
+        <button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="resetAll()"><i data-ico="trash"></i> مسح كل البيانات</button>
       </div>
       <div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 24px">
         <img src="logo-mark.png" alt="G LIFE" style="height:52px;opacity:.9;display:block;margin:0 auto 6px"/>
@@ -487,11 +505,11 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
   </main>
 
   <nav class="tabs">
-    <button class="on" data-tab="health" onclick="go('health')"><span class="ti">❤️</span>صحتي</button>
-    <button data-tab="money" onclick="go('money')"><span class="ti">💰</span>جيبتي</button>
-    <button data-tab="routine" onclick="go('routine')"><span class="ti">✅</span>روتيني</button>
-    <button data-tab="notes" onclick="go('notes')"><span class="ti">📝</span>ملاحظات</button>
-    <button data-tab="reports" onclick="go('reports')"><span class="ti">📊</span>تقارير</button>
+    <button class="on" data-tab="health" onclick="go('health')"><span class="ti"><i data-ico="heart"></i></span>صحتي</button>
+    <button data-tab="money" onclick="go('money')"><span class="ti"><i data-ico="wallet"></i></span>جيبتي</button>
+    <button data-tab="routine" onclick="go('routine')"><span class="ti"><i data-ico="checkCircle"></i></span>روتيني</button>
+    <button data-tab="notes" onclick="go('notes')"><span class="ti"><i data-ico="pen"></i></span>ملاحظات</button>
+    <button data-tab="reports" onclick="go('reports')"><span class="ti"><i data-ico="chart"></i></span>تقارير</button>
   </nav>
 </div>
 
@@ -503,11 +521,11 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
 <!-- HISTORY -->
 <div id="historyView" class="fullview">
   <header class="fv-head">
-    <button class="icon-btn" onclick="closeHistory()">→</button>
+    <button class="icon-btn" onclick="closeHistory()"><i data-ico="arrowRight"></i></button>
     <b style="flex:1;font-size:16px">سجل الحركات</b>
   </header>
   <div style="padding:0 16px">
-    <input class="inp" id="histSearch" placeholder="🔍 دوّر بالتصنيف أو الملاحظة" oninput="renderHistory()" style="margin-bottom:10px">
+    <input class="inp" id="histSearch" placeholder="دوّر بالتصنيف أو الملاحظة" oninput="renderHistory()" style="margin-bottom:10px">
     <div class="seg" id="histTypeSeg" style="margin-bottom:10px">
       <button class="on" onclick="setHistType('all')">الكل</button>
       <button onclick="setHistType('in')">دخل</button>
@@ -542,6 +560,82 @@ async function restoreFromPrefs(){
 
 /* ============ HELPERS ============ */
 const $=s=>document.querySelector(s);
+
+/* ============ ICONS (inline SVG, Lucide-style — unified stroke icons, offline) ============ */
+const ICONS={
+heart:'<path d="M19 14c1.5-1.4 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.1 3 5.5l7 7z"/>',
+wallet:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+checkCircle:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-4M13 17V7M18 17v-7"/>',
+pie:'<path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+droplet:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+dumbbell:'<path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>',
+zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+bed:'<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+weight:'<circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.9 1.5l-2.4 9A2 2 0 0 0 4 21h16a2 2 0 0 0 1.8-2.5l-2.4-9A2 2 0 0 0 17.5 8z"/>',
+utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/>',
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+plus:'<path d="M5 12h14M12 5v14"/>',
+minus:'<path d="M5 12h14"/>',
+trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
+pin:'<path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+fingerprint:'<path d="M12 10a2 2 0 0 0-2 2c0 1-.1 2.5-.3 4"/><path d="M14 13.1c0 2.4 0 6.4-1 8.9"/><path d="M17.3 21c.1-.6.4-2.3.5-3"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .1-5.4 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .3-2"/><path d="M8.7 22c.2-.7.4-1.3.6-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>',
+user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+palette:'<path d="M12 22a10 10 0 1 1 10-10c0 1.7-1.3 3-3 3h-2.3a2 2 0 0 0-1.5 3.3c.3.4.5.8.5 1.3a2.4 2.4 0 0 1-2.4 2.4z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10.5" r="1" fill="currentColor" stroke="none"/>',
+database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+tag:'<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2c0 .5.2 1 .6 1.4l8.6 8.6a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor" stroke="none"/>',
+target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+history:'<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>',
+inArrow:'<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
+outArrow:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+vibrate:'<path d="m2 8 2 2-2 2 2 2-2 2"/><path d="m22 8-2 2 2 2-2 2 2 2"/><rect x="8" y="5" width="8" height="14" rx="1"/>',
+chevron:'<path d="m6 9 6 6 6-6"/>',
+arrowRight:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+box:'<path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
+trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+trendDown:'<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
+banknote:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C9 3 12 8 12 8s3-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/>',
+car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10.5 16.4 7c-.3-.6-1-1-1.7-1H9.3c-.7 0-1.4.4-1.7 1L6 10.5l-2.5.6C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
+receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+pill:'<path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7l-10 10z"/><path d="m8.5 8.5 7 7"/>',
+gamepad:'<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><path d="M15 13h.01M18 11h.01"/>',
+coffee:'<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+shirt:'<path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2z"/>',
+book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+film:'<rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 7h5M17 17h5"/>',
+wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-8 8l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 8-8z"/>',
+star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1z"/>',
+activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+sunrise:'<path d="M12 9V2"/><path d="m8 6 4-4 4 4"/><path d="M17 18a5 5 0 0 0-10 0"/><path d="M2 18h2M20 18h2M4.9 14.9l1.4 1.4M17.7 16.3l1.4-1.4"/><path d="M1 22h22"/>',
+apple:'<path d="M12 21c1.5 0 2.7 1 4 1 3 0 6-8 6-12.2A4.9 4.9 0 0 0 17 5c-2.2 0-4 1.4-5 2-1-.6-2.8-2-5-2a4.9 4.9 0 0 0-5 4.8C2 14 5 22 8 22c1.3 0 2.5-1 4-1z"/><path d="M10 2c1 .5 2 2 2 5"/>',
+laptop:'<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9"/><path d="M22 19H2l2-3h16z"/>',
+sparkles:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'
+};
+function ic(name,cls){return `<svg class="ico${cls?' '+cls:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS.box}</svg>`}
+/* legacy stored emojis (habits/custom categories) → icon names */
+const EMOJI2ICON={'🍔':'utensils','🚗':'car','🧾':'receipt','🛍️':'bag','💊':'pill','🎮':'gamepad','🏠':'home','💼':'briefcase','📈':'trend','💵':'banknote','🎁':'gift','📦':'box','☕':'coffee','⛽':'car','📱':'phone','👕':'shirt','🏥':'pill','🎓':'book','✈️':'plane','🎬':'film','🔧':'wrench','🐱':'star','🏷️':'tag','⭐':'star','💧':'droplet','📖':'book','🏃':'activity','🧘':'sparkles','🌅':'sunrise','🍎':'apple','🦷':'sparkles','🙏':'star','💻':'laptop','☀️':'sun','🏋️':'dumbbell','✍️':'pen','⏰':'bell'};
+function iconAny(v,fb){if(!v)return ic(fb||'star');if(ICONS[v])return ic(v);if(EMOJI2ICON[v])return ic(EMOJI2ICON[v]);return ic(fb||'star')}
+function hydrateIcons(root){(root||document).querySelectorAll('i[data-ico]').forEach(el=>{el.outerHTML=ic(el.dataset.ico)})}
 const localISO=(d=new Date())=>{const o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,10)};
 const today=()=>localISO();
 const AR_MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
@@ -599,7 +693,7 @@ const Notify={
       const list=[];let id=1000,slot=0;
       for(let m=waterStart*60;m<=waterEnd*60&&slot<48;m+=waterInterval){
         const h=Math.floor(m/60),mm=m%60;
-        list.push({id:id++,title:'وقت المي 💧',body:'خود كاسة مي هلق — جسمك بيشكرك',schedule:{on:{hour:h,minute:mm},repeats:true,allowWhileIdle:true}});
+        list.push({id:id++,title:'وقت المي',body:'خود كاسة مي هلق — جسمك بيشكرك',schedule:{on:{hour:h,minute:mm},repeats:true,allowWhileIdle:true}});
         slot++;
       }
       if(list.length)await c.schedule({notifications:list});
@@ -611,10 +705,10 @@ const Notify={
       const ids=[];for(let i=2000;i<2100;i++)ids.push({id:i});for(let i=3000;i<3300;i++)ids.push({id:i});
       await c.cancel({notifications:ids});
       const list=[];
-      habits.forEach((h,hi)=>{if(h.remind&&h.hour!=null)list.push({id:2000+hi,title:(h.emoji||'⏰')+' '+h.name,body:'وقت روتينك 👊',schedule:{on:{hour:h.hour,minute:h.minute},repeats:true,allowWhileIdle:true}})});
+      habits.forEach((h,hi)=>{if(h.remind&&h.hour!=null)list.push({id:2000+hi,title:h.name,body:'وقت روتينك',schedule:{on:{hour:h.hour,minute:h.minute},repeats:true,allowWhileIdle:true}})});
       reminders.forEach((r,ri)=>{if(!r.enabled)return;
         const days=(r.days&&r.days.length)?r.days:[0,1,2,3,4,5,6];
-        days.forEach((d,di)=>list.push({id:3000+ri*7+di,title:'⏰ '+r.title,body:'تذكير من G LIFE',schedule:{on:{weekday:d+1,hour:r.hour,minute:r.minute},repeats:true,allowWhileIdle:true}}));
+        days.forEach((d,di)=>list.push({id:3000+ri*7+di,title:r.title,body:'تذكير من G LIFE',schedule:{on:{weekday:d+1,hour:r.hour,minute:r.minute},repeats:true,allowWhileIdle:true}}));
       });
       if(list.length)await c.schedule({notifications:list});
     }catch(e){}
@@ -658,10 +752,10 @@ function animNum(el,to,suffix){
 }
 function addWater(n){
   const d=today();water[d]=Math.max(0,(water[d]||0)+n);save.water();renderWater();
-  if(n>0){buzz(8);if(water[d]===settings.waterGoal){buzz([25,40,25,40,60]);toast('عاش! كمّلت هدف المي اليوم 💧')}}
+  if(n>0){buzz(8);if(water[d]===settings.waterGoal){buzz([25,40,25,40,60]);toast('عاش! كمّلت هدف المي اليوم')}}
 }
 function openWaterSettings(){
-  openModal(`<h3>⚙️ إعدادات المي</h3>
+  openModal(`<h3>${ic('settings')} إعدادات المي</h3>
   <label class="field"><span>هدفك اليومي (عدد الكاسات)</span><input class="inp" type="number" id="wgoal" value="${settings.waterGoal}" inputmode="numeric"></label>
   <label class="field"><span>ذكّرني كل (دقيقة)</span>
     <select class="inp" id="wi">
@@ -695,14 +789,14 @@ function renderGym(){
     const dt=new Date(now);dt.setDate(now.getDate()-i);
     const k=localISO(dt);const st=gym[k];
     const cls=st===true?'on':(st===false?'off':'');
-    w.innerHTML+=`<div class="day"><div class="d ${cls}">${st===true?'💪':st===false?'✕':'·'}</div><small>${arDays[dt.getDay()]}</small></div>`;
+    w.innerHTML+=`<div class="day"><div class="d ${cls}">${st===true?ic('check'):st===false?ic('x'):'·'}</div><small>${arDays[dt.getDay()]}</small></div>`;
   }
 }
-function markGym(went){gym[today()]=went;save.gym();renderGym();toast(went?'يعطيك العافية 💪':'بكرة إن شاء الله')}
+function markGym(went){gym[today()]=went;save.gym();renderGym();toast(went?'يعطيك العافية':'بكرة إن شاء الله')}
 
 /* ============ SLEEP ============ */
 function openSleep(){
-  openModal(`<h3>😴 سجّل نومة</h3>
+  openModal(`<h3>${ic('bed')} سجّل نومة</h3>
   <div class="row">
     <label class="field"><span>نمت الساعة</span><input class="inp" type="time" id="slFrom" value="23:00"></label>
     <label class="field"><span>فقت الساعة</span><input class="inp" type="time" id="slTo" value="07:00"></label>
@@ -718,14 +812,14 @@ function saveSleep(){
 }
 function renderSleep(){
   const l=$('#sleepList');const last=sleep.slice(0,4);
-  l.innerHTML=last.length?last.map(s=>`<div class="item"><div class="ic">😴</div>
+  l.innerHTML=last.length?last.map(s=>`<div class="item"><div class="ic">${ic('bed')}</div>
     <div class="info"><b>${s.hours} ساعة</b><small>${fmtDate(s.date)} · ${s.from} ← ${s.to}</small></div>
-    <button class="del" onclick="delItem('sleep','${s.id}')">🗑️</button></div>`).join(''):'<div class="empty">لسا ما سجّلت نوم</div>';
+    <button class="del" onclick="delItem('sleep','${s.id}')">${ic('trash')}</button></div>`).join(''):'<div class="empty">لسا ما سجّلت نوم</div>';
 }
 
 /* ============ WEIGHT ============ */
 function openWeight(){
-  openModal(`<h3>⚖️ وزنك اليوم</h3>
+  openModal(`<h3>${ic('weight')} وزنك اليوم</h3>
   <label class="field"><span>الوزن (كغ)</span><input class="inp" type="number" id="wkg" inputmode="decimal" value="${profile.weight||''}"></label>
   <button class="btn primary" onclick="saveWeight()">حفظ</button>`);
 }
@@ -734,7 +828,7 @@ function saveWeight(){
   weights=weights.filter(w=>w.date!==today());
   weights.push({id:uid(),date:today(),kg});weights.sort((a,b)=>a.date<b.date?-1:1);
   profile.weight=kg;save.weights();save.profile();
-  closeModal();renderWeight();renderHealthStats();fillProfile();toast('انحفظ ⚖️')
+  closeModal();renderWeight();renderHealthStats();fillProfile();toast('انحفظ الوزن')
 }
 function renderWeight(){
   const el=$('#weightChart');const data=weights.slice(-8);
@@ -748,11 +842,11 @@ function renderWeight(){
 
 /* ============ MEALS ============ */
 function openMeal(){
-  openModal(`<h3>🍽️ سجّل أكلة</h3>
+  openModal(`<h3>${ic('utensils')} سجّل أكلة</h3>
   <label class="field"><span>شو أكلت؟</span><input class="inp" id="mlName" placeholder="مثلاً: فروج مشوي وسلطة"></label>
   <label class="field"><span>ملاحظة (اختياري)</span><input class="inp" id="mlNote" placeholder="مثلاً: فطور / خفيف"></label>
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-    <button class="chip on" id="mlFit" onclick="this.classList.toggle('on')">👍 مناسبة إلي</button>
+    <button class="chip on" id="mlFit" onclick="this.classList.toggle('on')">${ic('leaf')} مناسبة إلي</button>
     <small style="color:var(--muted)">دوس إذا الأكلة صحية ومناسبتك</small>
   </div>
   <button class="btn primary" onclick="saveMeal()">حفظ</button>`);
@@ -760,39 +854,39 @@ function openMeal(){
 function saveMeal(){
   const name=$('#mlName').value.trim();if(!name)return;
   meals.unshift({id:uid(),date:today(),time:new Date().toTimeString().slice(0,5),name,note:$('#mlNote').value.trim(),fit:$('#mlFit').classList.contains('on')});
-  save.meals();closeModal();renderMeals();toast('انحفظت الأكلة 🍽️')
+  save.meals();closeModal();renderMeals();toast('انحفظت الأكلة')
 }
 function renderMeals(){
   const l=$('#mealList');const t=meals.filter(m=>m.date===today());
-  l.innerHTML=t.length?t.map(m=>`<div class="item"><div class="ic">${m.fit?'🥗':'🍽️'}</div>
-    <div class="info"><b>${esc(m.name)}</b><small>${m.time}${m.note?' · '+esc(m.note):''}${m.fit?' · 👍 مناسبة':''}</small></div>
-    <button class="del" onclick="delItem('meals','${m.id}')">🗑️</button></div>`).join(''):'<div class="empty">ما سجّلت أكل اليوم</div>';
+  l.innerHTML=t.length?t.map(m=>`<div class="item"><div class="ic">${m.fit?ic('leaf'):ic('utensils')}</div>
+    <div class="info"><b>${esc(m.name)}</b><small>${m.time}${m.note?' · '+esc(m.note):''}${m.fit?' · مناسبة':''}</small></div>
+    <button class="del" onclick="delItem('meals','${m.id}')">${ic('trash')}</button></div>`).join(''):'<div class="empty">ما سجّلت أكل اليوم</div>';
 }
 
 /* ============ MONEY ============ */
 const EXP_CATS=['أكل','مواصلات','فواتير','تسوّق','صحة','ترفيه','بيت','أخرى'];
 const INC_CATS=['راتب','مبيعات','مصروف','هدية','أخرى'];
-const CAT_IC={'أكل':'🍔','مواصلات':'🚗','فواتير':'🧾','تسوّق':'🛍️','صحة':'💊','ترفيه':'🎮','بيت':'🏠','راتب':'💼','مبيعات':'📈','مصروف':'💵','هدية':'🎁','أخرى':'📦'};
-function catIcon(c){return (CAT_IC[c]||(customCats.icons&&customCats.icons[c])||'📦')}
+const CAT_IC={'أكل':'utensils','مواصلات':'car','فواتير':'receipt','تسوّق':'bag','صحة':'pill','ترفيه':'gamepad','بيت':'home','راتب':'briefcase','مبيعات':'trend','مصروف':'banknote','هدية':'gift','أخرى':'box'};
+function catIcon(c){return iconAny(CAT_IC[c]||(customCats.icons&&customCats.icons[c]),'box')}
 let txnType='out',txnCat='أكل',txnCur='SYP',editTxnId=null;
 function openTxn(id){
   const t=id?txns.find(x=>x.id===id):null;editTxnId=t?id:null;
   txnType=t?t.type:'out';txnCat=t?t.cat:'أكل';txnCur=t?t.currency:'SYP';
-  openModal(`<h3>🧾 ${t?'تعديل حركة':'حركة جديدة'}</h3>
+  openModal(`<h3>${ic('receipt')} ${t?'تعديل حركة':'حركة جديدة'}</h3>
   <div class="seg ${txnType==='out'?'red':'green'}" id="ttSeg" style="margin-bottom:14px">
-    <button class="${txnType==='out'?'on':''}" onclick="setTType('out')">📤 مصروف</button>
-    <button class="${txnType==='in'?'on':''}" onclick="setTType('in')">📥 دخل</button>
+    <button class="${txnType==='out'?'on':''}" onclick="setTType('out')">${ic('outArrow')} مصروف</button>
+    <button class="${txnType==='in'?'on':''}" onclick="setTType('in')">${ic('inArrow')} دخل</button>
   </div>
   <label class="field"><span>المبلغ</span><input class="inp" type="number" id="txAmt" inputmode="decimal" placeholder="0" value="${t?t.amount:''}"></label>
   <div class="seg" style="margin-bottom:14px">
-    <button class="${txnCur==='SYP'?'on':''}" id="curSYP" onclick="setCur('SYP')">ليرة 🇸🇾</button>
-    <button class="${txnCur==='USD'?'on':''}" id="curUSD" onclick="setCur('USD')">دولار 💵</button>
+    <button class="${txnCur==='SYP'?'on':''}" id="curSYP" onclick="setCur('SYP')">ليرة</button>
+    <button class="${txnCur==='USD'?'on':''}" id="curUSD" onclick="setCur('USD')">دولار</button>
   </div>
   <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">التصنيف</span>
   <div class="chips" id="catChips"></div>
   <label class="field" style="margin-top:12px"><span>ملاحظة (اختياري)</span><input class="inp" id="txNote" placeholder="..." value="${t?esc(t.note):''}"></label>
   <button class="btn primary" onclick="saveTxn()">${t?'حفظ التعديل':'حفظ الحركة'}</button>
-  ${t?`<button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="delItem('txns','${t.id}');closeModal()">🗑️ حذف الحركة</button>`:''}`);
+  ${t?`<button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="delItem('txns','${t.id}');closeModal()">${ic('trash')} حذف الحركة</button>`:''}`);
   renderCatChips();
 }
 function setTType(t){txnType=t;txnCat=effCats(t)[0];
@@ -802,15 +896,15 @@ function setCur(c){txnCur=c;$('#curSYP').classList.toggle('on',c==='SYP');$('#cu
 function renderCatChips(){
   const cats=effCats(txnType);
   $('#catChips').innerHTML=cats.map((c,i)=>`<button class="chip ${c===txnCat?'on':''}" onclick="pickCat(${i})">${catIcon(c)} ${esc(c)}</button>`).join('')
-    +`<button class="chip" onclick="quickAddCat()">➕ تصنيف</button>`;
+    +`<button class="chip" onclick="quickAddCat()">${ic('plus')} تصنيف</button>`;
 }
 function pickCat(i){const c=effCats(txnType)[i];if(c!==undefined){txnCat=c;renderCatChips()}}
 function cleanName(s){return (s||'').replace(/['"<>\\]/g,'').trim()}
-const CAT_EMOJIS=['🏷️','🍔','🚗','🧾','🛍️','💊','🎮','🏠','💼','📈','💵','🎁','📦','☕','⛽','📱','👕','🏥','🎓','✈️','🎬','🔧','🐱','🎁'];
-let catAddType='out',catEmoji='🏷️';
+const CAT_ICONS=['tag','utensils','coffee','car','receipt','bag','pill','gamepad','home','briefcase','trend','banknote','gift','phone','shirt','book','plane','film','wrench','box'];
+let catAddType='out',catEmoji='tag';
 function openCatManager(){
-  const list=t=>{const arr=(t==='out'?customCats.exp:customCats.inc)||[];return arr.length?arr.map((c,i)=>`<button class="chip on" onclick="delCat('${t}',${i})">${catIcon(c)} ${esc(c)} ✕</button>`).join(''):'<span style="color:var(--muted);font-size:12px">ما في تصنيفات مخصّصة</span>'};
-  openModal(`<h3>🏷️ تصنيفاتي المخصّصة</h3>
+  const list=t=>{const arr=(t==='out'?customCats.exp:customCats.inc)||[];return arr.length?arr.map((c,i)=>`<button class="chip on" onclick="delCat('${t}',${i})">${catIcon(c)} ${esc(c)} ${ic('x')}</button>`).join(''):'<span style="color:var(--muted);font-size:12px">ما في تصنيفات مخصّصة</span>'};
+  openModal(`<h3>${ic('tag')} تصنيفاتي المخصّصة</h3>
   <div style="font-size:12px;color:var(--muted);margin-bottom:6px">مصاريف</div><div class="chips" style="margin-bottom:12px">${list('out')}</div>
   <div style="font-size:12px;color:var(--muted);margin-bottom:6px">دخل</div><div class="chips" style="margin-bottom:16px">${list('in')}</div>
   <div style="font-size:12px;color:var(--muted);margin-bottom:8px">دوس على تصنيف لحذفه · أو أضف جديد:</div>
@@ -821,13 +915,13 @@ function openCatManager(){
   <button class="btn primary" onclick="addCat()">إضافة</button>`);
   renderCatEmojis();
 }
-function renderCatEmojis(){$('#catEmojiPick').innerHTML=CAT_EMOJIS.map(e=>`<button class="chip ${e===catEmoji?'on':''}" onclick="catEmoji='${e}';renderCatEmojis()">${e}</button>`).join('')}
+function renderCatEmojis(){$('#catEmojiPick').innerHTML=CAT_ICONS.map(e=>`<button class="chip ${e===catEmoji?'on':''}" onclick="catEmoji='${e}';renderCatEmojis()">${ic(e)}</button>`).join('')}
 function setCatAddType(t){catAddType=t;const s=$('#catTypeSeg');s.children[0].classList.toggle('on',t==='out');s.children[1].classList.toggle('on',t==='in')}
 function addCat(){
   const name=cleanName($('#newCatName').value);if(!name){toast('اكتب اسم');return}
   const arr=catAddType==='out'?customCats.exp:customCats.inc;
   if(arr.includes(name)||effCats(catAddType).includes(name)){toast('موجود مسبقاً');return}
-  arr.push(name);customCats.icons[name]=catEmoji;save.customCats();openCatManager();toast('انضاف التصنيف 🏷️')
+  arr.push(name);customCats.icons[name]=catEmoji;save.customCats();openCatManager();toast('انضاف التصنيف')
 }
 function delCat(type,idx){
   const arr=type==='out'?customCats.exp:customCats.inc;
@@ -838,7 +932,7 @@ function delCat(type,idx){
 function quickAddCat(){
   const name=cleanName(prompt('اسم التصنيف الجديد:'));if(!name)return;
   const arr=txnType==='out'?customCats.exp:customCats.inc;
-  if(!arr.includes(name)&&!effCats(txnType).includes(name)){arr.push(name);customCats.icons[name]='🏷️';save.customCats()}
+  if(!arr.includes(name)&&!effCats(txnType).includes(name)){arr.push(name);customCats.icons[name]='tag';save.customCats()}
   txnCat=name;renderCatChips();
 }
 function saveTxn(){
@@ -851,11 +945,11 @@ function saveTxn(){
     txns.unshift({id:uid(),date:today(),type:txnType,amount:amt,currency:txnCur,cat:txnCat,note});
   }
   save.txns();closeModal();renderMoney();
-  let msg=editTxnId?'انحفظ التعديل ✏️':(txnType==='out'?'انسجّل المصروف 📤':'انسجّل الدخل 📥');
+  let msg=editTxnId?'انحفظ التعديل':(txnType==='out'?'انسجّل المصروف':'انسجّل الدخل');
   if(txnType==='out'&&budgets[txnCur]>0){
     const mk=monthKey();const sp=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out'&&x.currency===txnCur).reduce((s,x)=>s+x.amount,0);
-    if(sp>budgets[txnCur])msg='⚠️ تجاوزت ميزانية الشهر!';
-    else if(sp>=budgets[txnCur]*0.8)msg='⚠️ قرّبت من حد الميزانية';
+    if(sp>budgets[txnCur])msg='انتبه: تجاوزت ميزانية الشهر!';
+    else if(sp>=budgets[txnCur]*0.8)msg='انتبه: قرّبت من حد الميزانية';
   }
   editTxnId=null;toast(msg);
 }
@@ -866,8 +960,8 @@ function openGoals(){
     const pct=g.target>0?Math.min(g.saved/g.target*100,100):0;
     const done=g.target>0&&g.saved>=g.target;const lbl=g.currency==='SYP'?'ل.س':'$';
     return `<div style="background:var(--surface2);border-radius:14px;margin-bottom:10px;padding:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b>${done?'🎉 ':'🎯 '}${esc(g.name)}</b>
-        <button class="del" onclick="delGoal('${g.id}')">🗑️</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="display:flex;align-items:center;gap:6px">${done?ic('check'):ic('target')} ${esc(g.name)}</b>
+        <button class="del" onclick="delGoal('${g.id}')">${ic('trash')}</button></div>
       <div class="catbar" style="margin:8px 0 8px"><div class="top"><span>${fmt(g.saved)} / ${fmt(g.target)} ${lbl}</span><b>${Math.round(pct)}%</b></div>
         <div class="track"><div class="fill" style="width:${pct}%;${done?'background:var(--green)':''}"></div></div></div>
       <div class="row">
@@ -875,17 +969,17 @@ function openGoals(){
         <button class="btn sm" style="width:100%" onclick="contributeGoal('${g.id}',-1)">− سحب</button>
         <button class="btn sm" style="width:100%" onclick="openGoalForm('${g.id}')">تعديل</button>
       </div></div>`;}).join(''):'<div class="empty">حدد هدف ادخار وتابع تقدّمك إلو</div>';
-  openModal(`<h3>🎯 أهداف الادخار</h3><div style="max-height:52vh;overflow:auto">${rows}</div>
-    <button class="btn primary" style="margin-top:12px" onclick="openGoalForm()">+ هدف جديد</button>`);
+  openModal(`<h3>${ic('target')} أهداف الادخار</h3><div style="max-height:52vh;overflow:auto">${rows}</div>
+    <button class="btn primary" style="margin-top:12px" onclick="openGoalForm()">${ic('plus')} هدف جديد</button>`);
 }
 function openGoalForm(id){
   const g=id?goals.find(x=>x.id===id):null;editGoalId=g?id:null;goalCur=g?g.currency:'SYP';
-  openModal(`<h3>🎯 ${g?'تعديل هدف':'هدف ادخار جديد'}</h3>
+  openModal(`<h3>${ic('target')} ${g?'تعديل هدف':'هدف ادخار جديد'}</h3>
   <label class="field"><span>اسم الهدف</span><input class="inp" id="goalName" placeholder="مثلاً: لابتوب / سفر" value="${g?esc(g.name):''}"></label>
   <label class="field"><span>المبلغ المطلوب</span><input class="inp" type="number" id="goalTarget" inputmode="decimal" value="${g?g.target:''}"></label>
   <div class="seg" style="margin-bottom:14px">
-    <button class="${goalCur==='SYP'?'on':''}" id="goalSYP" onclick="setGoalCur('SYP')">ليرة 🇸🇾</button>
-    <button class="${goalCur==='USD'?'on':''}" id="goalUSD" onclick="setGoalCur('USD')">دولار 💵</button></div>
+    <button class="${goalCur==='SYP'?'on':''}" id="goalSYP" onclick="setGoalCur('SYP')">ليرة</button>
+    <button class="${goalCur==='USD'?'on':''}" id="goalUSD" onclick="setGoalCur('USD')">دولار</button></div>
   <button class="btn primary" onclick="saveGoal()">حفظ</button>`);
 }
 function setGoalCur(c){goalCur=c;$('#goalSYP').classList.toggle('on',c==='SYP');$('#goalUSD').classList.toggle('on',c==='USD')}
@@ -894,11 +988,11 @@ function saveGoal(){
   if(!name){toast('اكتب اسم الهدف');return}if(!target||target<=0){toast('دخّل المبلغ');return}
   if(editGoalId){Object.assign(goals.find(x=>x.id===editGoalId),{name,target,currency:goalCur})}
   else goals.push({id:uid(),name,target,currency:goalCur,saved:0});
-  save.goals();editGoalId=null;openGoals();toast('انحفظ الهدف 🎯')
+  save.goals();editGoalId=null;openGoals();toast('انحفظ الهدف')
 }
 function contributeGoal(id,sign){
   const g=goals.find(x=>x.id===id);
-  openModal(`<h3>${sign>0?'➕ إيداع':'➖ سحب'} — ${esc(g.name)}</h3>
+  openModal(`<h3>${sign>0?ic('plus')+' إيداع':ic('minus')+' سحب'} — ${esc(g.name)}</h3>
   <label class="field"><span>المبلغ (${g.currency==='SYP'?'ليرة':'دولار'})</span><input class="inp" type="number" id="contribAmt" inputmode="decimal"></label>
   <button class="btn primary" onclick="doContribute('${id}',${sign})">تأكيد</button>`);
 }
@@ -908,7 +1002,7 @@ function doContribute(id,sign){
   g.saved=Math.max(0,g.saved+sign*amt);save.goals();
   const done=g.target>0&&g.saved>=g.target;openGoals();
   if(done)buzz([25,40,25,40,60]);else buzz(8);
-  toast(done?'مبروك! وصلت لهدفك 🎉':(sign>0?'انضاف للهدف ✅':'انسحب من الهدف'))
+  toast(done?'مبروك! وصلت لهدفك':(sign>0?'انضاف للهدف':'انسحب من الهدف'))
 }
 function delGoal(id){goals=goals.filter(x=>x.id!==id);save.goals();openGoals();toast('انمسح')}
 
@@ -931,9 +1025,9 @@ function openRecurring(){
     <div class="ic" style="${r.active===false?'opacity:.4':''}">${catIcon(r.cat)}</div>
     <div class="info" onclick="openRecurringForm('${r.id}')" style="cursor:pointer"><b>${r.cat}${r.note?' · '+esc(r.note):''}</b><small>${r.type==='in'?'دخل':'مصروف'} · ${fmt(r.amount)} ${r.currency==='SYP'?'ل.س':'$'} · يوم ${r.day}</small></div>
     <button class="chip ${r.active!==false?'on':''}" onclick="toggleRecurring('${r.id}')">${r.active!==false?'شغّال':'موقوف'}</button>
-    <button class="del" onclick="delRecurring('${r.id}')">🗑️</button></div>`).join(''):'<div class="empty">ضيف راتب أو إيجار أو اشتراك بيتسجّل كل شهر تلقائياً</div>';
-  openModal(`<h3>🔁 المعاملات المتكررة</h3><div style="max-height:48vh;overflow:auto">${rows}</div>
-    <button class="btn primary" style="margin-top:12px" onclick="openRecurringForm()">+ معاملة متكررة جديدة</button>`);
+    <button class="del" onclick="delRecurring('${r.id}')">${ic('trash')}</button></div>`).join(''):'<div class="empty">ضيف راتب أو إيجار أو اشتراك بيتسجّل كل شهر تلقائياً</div>';
+  openModal(`<h3>${ic('repeat')} المعاملات المتكررة</h3><div style="max-height:48vh;overflow:auto">${rows}</div>
+    <button class="btn primary" style="margin-top:12px" onclick="openRecurringForm()">${ic('plus')} معاملة متكررة جديدة</button>`);
 }
 function renderRecCats(){const sel=$('#recCatSel');if(!sel)return;sel.innerHTML=effCats(recType).map(c=>`<option value="${esc(c)}" ${c===recCat?'selected':''}>${catIcon(c)} ${esc(c)}</option>`).join('');sel.onchange=()=>recCat=sel.value}
 function setRecType(t){recType=t;recCat=effCats(t)[0];const s=$('#recSeg');s.className='seg '+(t==='out'?'red':'green');s.children[0].classList.toggle('on',t==='out');s.children[1].classList.toggle('on',t==='in');renderRecCats()}
@@ -941,14 +1035,14 @@ function setRecCur(c){recCur=c;$('#recSYP').classList.toggle('on',c==='SYP');$('
 function openRecurringForm(id){
   const r=id?recurring.find(x=>x.id===id):null;editRecId=r?id:null;
   recType=r?r.type:'out';recCur=r?r.currency:'SYP';recCat=r?r.cat:'أكل';
-  openModal(`<h3>🔁 ${r?'تعديل متكررة':'معاملة متكررة'}</h3>
+  openModal(`<h3>${ic('repeat')} ${r?'تعديل متكررة':'معاملة متكررة'}</h3>
   <div class="seg ${recType==='out'?'red':'green'}" id="recSeg" style="margin-bottom:12px">
-    <button class="${recType==='out'?'on':''}" onclick="setRecType('out')">📤 مصروف</button>
-    <button class="${recType==='in'?'on':''}" onclick="setRecType('in')">📥 دخل</button></div>
+    <button class="${recType==='out'?'on':''}" onclick="setRecType('out')">${ic('outArrow')} مصروف</button>
+    <button class="${recType==='in'?'on':''}" onclick="setRecType('in')">${ic('inArrow')} دخل</button></div>
   <label class="field"><span>المبلغ</span><input class="inp" type="number" id="recAmt" inputmode="decimal" value="${r?r.amount:''}"></label>
   <div class="seg" style="margin-bottom:12px">
-    <button class="${recCur==='SYP'?'on':''}" id="recSYP" onclick="setRecCur('SYP')">ليرة 🇸🇾</button>
-    <button class="${recCur==='USD'?'on':''}" id="recUSD" onclick="setRecCur('USD')">دولار 💵</button></div>
+    <button class="${recCur==='SYP'?'on':''}" id="recSYP" onclick="setRecCur('SYP')">ليرة</button>
+    <button class="${recCur==='USD'?'on':''}" id="recUSD" onclick="setRecCur('USD')">دولار</button></div>
   <label class="field"><span>التصنيف</span><select class="inp" id="recCatSel"></select></label>
   <label class="field"><span>يوم الشهر (١-٢٨)</span><input class="inp" type="number" id="recDay" min="1" max="28" value="${r?r.day:1}"></label>
   <label class="field"><span>ملاحظة (اختياري)</span><input class="inp" id="recNote" value="${r?esc(r.note):''}"></label>
@@ -962,7 +1056,7 @@ function saveRecurring(){
   const note=$('#recNote').value.trim();
   if(editRecId){Object.assign(recurring.find(x=>x.id===editRecId),{type:recType,amount:amt,currency:recCur,cat:recCat,day,note})}
   else recurring.push({id:uid(),type:recType,amount:amt,currency:recCur,cat:recCat,day,note,active:true,lastApplied:''});
-  save.recurring();editRecId=null;applyRecurring();renderMoney();openRecurring();toast('انحفظت 🔁')
+  save.recurring();editRecId=null;applyRecurring();renderMoney();openRecurring();toast('انحفظت المعاملة')
 }
 function toggleRecurring(id){const r=recurring.find(x=>x.id===id);r.active=r.active===false;save.recurring();openRecurring()}
 function delRecurring(id){recurring=recurring.filter(x=>x.id!==id);save.recurring();openRecurring();renderMoney();toast('انمسحت')}
@@ -993,7 +1087,7 @@ function renderHistory(){
       items.map(x=>`<div class="item"><div class="ic">${catIcon(x.cat)}</div>
         <div class="info" onclick="closeHistory();openTxn('${x.id}')" style="cursor:pointer"><b>${x.cat}${x.note?' · '+esc(x.note):''}</b><small>${x.type==='in'?'دخل':'مصروف'} · اضغط للتعديل</small></div>
         <div class="amt" style="color:${x.type==='in'?'var(--green)':'var(--red)'}">${x.type==='in'?'+':'−'}${fmt(x.amount)} ${x.currency==='SYP'?'ل.س':'$'}</div>
-        <button class="del" onclick="delItem('txns','${x.id}');renderHistory()">🗑️</button></div>`).join('');
+        <button class="del" onclick="delItem('txns','${x.id}');renderHistory()">${ic('trash')}</button></div>`).join('');
   }).join('');
 }
 
@@ -1009,13 +1103,13 @@ function renderMoney(){
   // category breakdown (expenses SYP this month)
   const cats={};mOut.filter(x=>x.currency==='SYP').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amount);
   const arr=Object.entries(cats).sort((a,b)=>b[1]-a[1]);const totalC=arr.reduce((s,[,v])=>s+v,0);
-  $('#catBreak').innerHTML=arr.length?arr.map(([c,v])=>`<div class="catbar"><div class="top"><span>${CAT_IC[c]||'📦'} ${c}</span><b>${fmt(v)} ل.س</b></div><div class="track"><div class="fill" style="width:${(v/totalC*100)}%"></div></div></div>`).join(''):'<div class="empty">لسا ما في مصاريف مسجلة</div>';
+  $('#catBreak').innerHTML=arr.length?arr.map(([c,v])=>`<div class="catbar"><div class="top"><span style="display:inline-flex;align-items:center;gap:6px">${catIcon(c)} ${esc(c)}</span><b>${fmt(v)} ل.س</b></div><div class="track"><div class="fill" style="width:${(v/totalC*100)}%"></div></div></div>`).join(''):'<div class="empty">لسا ما في مصاريف مسجلة</div>';
   // today list
   const td=txns.filter(x=>x.date===t);
-  $('#txnList').innerHTML=td.length?td.map(x=>`<div class="item"><div class="ic">${CAT_IC[x.cat]||'📦'}</div>
-    <div class="info" onclick="openTxn('${x.id}')" style="cursor:pointer"><b>${x.cat}${x.note?' · '+esc(x.note):''}</b><small>${x.type==='in'?'دخل':'مصروف'} · اضغط للتعديل</small></div>
+  $('#txnList').innerHTML=td.length?td.map(x=>`<div class="item"><div class="ic">${catIcon(x.cat)}</div>
+    <div class="info" onclick="openTxn('${x.id}')" style="cursor:pointer"><b>${esc(x.cat)}${x.note?' · '+esc(x.note):''}</b><small>${x.type==='in'?'دخل':'مصروف'} · اضغط للتعديل</small></div>
     <div class="amt" style="color:${x.type==='in'?'var(--green)':'var(--red)'}">${x.type==='in'?'+':'−'}${fmt(x.amount)} ${x.currency==='SYP'?'ل.س':'$'}</div>
-    <button class="del" onclick="delItem('txns','${x.id}')">🗑️</button></div>`).join(''):'<div class="empty">ما في حركات اليوم</div>';
+    <button class="del" onclick="delItem('txns','${x.id}')">${ic('trash')}</button></div>`).join(''):'<div class="empty">ما في حركات اليوم</div>';
   $('#budgetCard').innerHTML=budgetHTML();
 }
 function budgetHTML(){
@@ -1029,18 +1123,18 @@ function budgetHTML(){
       <div class="track"><div class="fill" style="width:${pct}%;background:${col}"></div></div></div>`;
   }).join('');
   const has=budgets.SYP>0||budgets.USD>0;
-  return `<div class="card"><h3><span class="dot" style="background:var(--amber)"></span> ميزانية الشهر 🎯</h3>
+  return `<div class="card"><h3><span style="color:var(--amber);display:flex">${ic('target')}</span> ميزانية الشهر</h3>
     ${rows||'<div class="empty">حدّد سقف للمصاريف وتابع التزامك فيه</div>'}
     <button class="btn" style="margin-top:8px" onclick="openBudget()">${has?'عدّل الميزانية':'+ حدّد ميزانية'}</button></div>`;
 }
 function openBudget(){
-  openModal(`<h3>🎯 ميزانية الشهر</h3>
+  openModal(`<h3>${ic('target')} ميزانية الشهر</h3>
   <p style="color:var(--muted);font-size:13px;margin:0 0 14px">حدّ أقصى للمصاريف بالشهر. حط 0 إذا ما بدك.</p>
   <label class="field"><span>الحد بالليرة</span><input class="inp" type="number" id="bgS" value="${budgets.SYP||''}" inputmode="numeric" placeholder="0"></label>
   <label class="field"><span>الحد بالدولار</span><input class="inp" type="number" id="bgU" value="${budgets.USD||''}" inputmode="numeric" placeholder="0"></label>
   <button class="btn primary" onclick="saveBudget()">حفظ</button>`);
 }
-function saveBudget(){budgets.SYP=+$('#bgS').value||0;budgets.USD=+$('#bgU').value||0;save.budgets();closeModal();renderMoney();toast('انحفظت الميزانية 🎯')}
+function saveBudget(){budgets.SYP=+$('#bgS').value||0;budgets.USD=+$('#bgU').value||0;save.budgets();closeModal();renderMoney();toast('انحفظت الميزانية')}
 
 /* ============ DELETE ============ */
 function delItem(type,id){
@@ -1051,17 +1145,17 @@ function delItem(type,id){
 }
 
 /* ============ ROUTINE (habits + reminders) ============ */
-const HABIT_EMOJIS=['⭐','💧','📖','🏃','💊','🧘','🌅','🍎','🦷','🙏','💻','☀️','🏋️','✍️'];
-let habitEmoji='⭐';
+const HABIT_ICONS=['star','droplet','book','activity','pill','sparkles','sunrise','apple','laptop','sun','dumbbell','pen','bed','flame'];
+let habitEmoji='star';
 function renderRoutine(){renderHabits();renderReminders()}
 function renderHabits(){
   const d=today();const log=habitLog[d]||{};
   $('#habitList').innerHTML=habits.length?habits.map(h=>{
     const done=!!log[h.id];
     return `<div class="item" onclick="toggleHabit('${h.id}')">
-      <div class="ic" style="${done?'background:linear-gradient(135deg,var(--green),#10B981);color:#04231a':''}">${done?'✓':(h.emoji||'⭐')}</div>
-      <div class="info"><b style="${done?'text-decoration:line-through;opacity:.55':''}">${esc(h.name)}</b><small>${h.remind?('⏰ '+pad(h.hour)+':'+pad(h.minute)+' كل يوم'):'كل يوم'}</small></div>
-      <button class="del" onclick="event.stopPropagation();delHabit('${h.id}')">🗑️</button>
+      <div class="ic" style="${done?'background:linear-gradient(135deg,var(--green),#10B981);color:#04231a':''}">${done?ic('check'):iconAny(h.emoji,'star')}</div>
+      <div class="info"><b style="${done?'text-decoration:line-through;opacity:.55':''}">${esc(h.name)}</b><small>${h.remind?(pad(h.hour)+':'+pad(h.minute)+' كل يوم'):'كل يوم'}</small></div>
+      <button class="del" onclick="event.stopPropagation();delHabit('${h.id}')">${ic('trash')}</button>
     </div>`;}).join(''):'<div class="empty">ضيف عاداتك اليومية وتابعها كل يوم</div>';
 }
 function toggleHabit(id){
@@ -1070,11 +1164,11 @@ function toggleHabit(id){
   save.habitLog();renderHabits();
 }
 function renderHabitEmojis(){
-  $('#hbEmojis').innerHTML=HABIT_EMOJIS.map(e=>`<button class="chip ${e===habitEmoji?'on':''}" onclick="habitEmoji='${e}';renderHabitEmojis()">${e}</button>`).join('');
+  $('#hbEmojis').innerHTML=HABIT_ICONS.map(e=>`<button class="chip ${e===habitEmoji?'on':''}" onclick="habitEmoji='${e}';renderHabitEmojis()">${ic(e)}</button>`).join('');
 }
 function openHabit(){
-  habitEmoji='⭐';
-  openModal(`<h3>✅ عادة جديدة</h3>
+  habitEmoji='star';
+  openModal(`<h3>${ic('checkCircle')} عادة جديدة</h3>
   <label class="field"><span>اسم العادة</span><input class="inp" id="hbName" placeholder="مثلاً: قراءة ١٠ دقايق"></label>
   <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px">أيقونة</span>
   <div class="chips" id="hbEmojis" style="margin-bottom:14px"></div>
@@ -1093,7 +1187,7 @@ async function saveHabit(){
   habits.push({id:uid(),name,emoji:habitEmoji,remind,hour,minute});
   save.habits();closeModal();renderHabits();
   if(remind){await Notify.perm()}await Notify.scheduleReminders();
-  toast('انضافت العادة ✅');
+  toast('انضافت العادة');
 }
 function delHabit(id){
   habits=habits.filter(x=>x.id!==id);
@@ -1106,10 +1200,10 @@ function renderReminders(){
   $('#reminderList').innerHTML=reminders.length?reminders.map(r=>{
     const dayLbl=(r.days&&r.days.length&&r.days.length<7)?r.days.map(d=>arDays[d]).join('، '):'كل يوم';
     return `<div class="item">
-      <div class="ic" style="${r.enabled?'':'opacity:.4'}">⏰</div>
+      <div class="ic" style="${r.enabled?'':'opacity:.4'}">${ic('bell')}</div>
       <div class="info"><b>${esc(r.title)}</b><small>${pad(r.hour)}:${pad(r.minute)} · ${dayLbl}</small></div>
       <button class="chip ${r.enabled?'on':''}" onclick="toggleReminder('${r.id}')">${r.enabled?'مفعّل':'مطفّي'}</button>
-      <button class="del" onclick="delReminder('${r.id}')">🗑️</button>
+      <button class="del" onclick="delReminder('${r.id}')">${ic('trash')}</button>
     </div>`;}).join(''):'<div class="empty">ضيف تذكير — دوا، موعد، أي شي مهم</div>';
 }
 function renderRemDays(){
@@ -1118,7 +1212,7 @@ function renderRemDays(){
 function toggleRemDay(i){remDays=remDays.includes(i)?remDays.filter(x=>x!==i):[...remDays,i];renderRemDays()}
 function openReminder(){
   remDays=[0,1,2,3,4,5,6];
-  openModal(`<h3>⏰ تذكير جديد</h3>
+  openModal(`<h3>${ic('bell')} تذكير جديد</h3>
   <label class="field"><span>شو التذكير؟</span><input class="inp" id="rmTitle" placeholder="مثلاً: خود الدوا"></label>
   <label class="field"><span>الوقت</span><input class="inp" type="time" id="rmTime" value="09:00"></label>
   <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px">الأيام</span>
@@ -1133,7 +1227,7 @@ async function saveReminder(){
   reminders.push({id:uid(),title,hour,minute,days:[...remDays].sort((a,b)=>a-b),enabled:true});
   save.reminders();closeModal();renderReminders();
   await Notify.perm();await Notify.scheduleReminders();
-  toast('انضاف التذكير ⏰');
+  toast('انضاف التذكير');
 }
 function toggleReminder(id){const r=reminders.find(x=>x.id===id);r.enabled=!r.enabled;save.reminders();renderReminders();Notify.scheduleReminders()}
 function delReminder(id){reminders=reminders.filter(x=>x.id!==id);save.reminders();renderReminders();Notify.scheduleReminders();toast('انمسح')}
@@ -1151,10 +1245,10 @@ function renderNotes(){
   el.innerHTML=sorted.length?sorted.map(n=>{
     const c=NOTE_COLORS[n.color]||NOTE_COLORS.blue;
     return `<div class="note" style="border-top-color:${c}" onclick="openNote('${n.id}')">
-      ${n.pinned?'<span class="pin">📌</span>':''}
+      ${n.pinned?`<span class="pin">${ic('pin')}</span>`:''}
       ${n.title?`<b>${esc(n.title)}</b>`:''}
       <p>${esc(n.text)}</p>
-      <div class="meta"><span>${fmtDate(n.date)}</span><button class="del" onclick="event.stopPropagation();delNote('${n.id}')">🗑️</button></div>
+      <div class="meta"><span>${fmtDate(n.date)}</span><button class="del" onclick="event.stopPropagation();delNote('${n.id}')">${ic('trash')}</button></div>
     </div>`;}).join(''):`<div class="empty" style="column-span:all">${q?'ما في نتيجة للبحث':'ما في ملاحظات — دوس + وابدأ'}</div>`;
 }
 function renderNoteColors(){
@@ -1165,25 +1259,25 @@ function renderNoteColors(){
 function openNote(id){
   const n=id?notes.find(x=>x.id===id):null;
   editNoteId=n?id:null;noteColor=n?n.color:'green';notePinned=n?!!n.pinned:false;
-  openModal(`<h3>📝 ${n?'تعديل ملاحظة':'ملاحظة جديدة'}</h3>
+  openModal(`<h3>${ic('pen')} ${n?'تعديل ملاحظة':'ملاحظة جديدة'}</h3>
   <label class="field"><span>العنوان (اختياري)</span><input class="inp" id="ntTitle" value="${n?esc(n.title):''}" placeholder="مثلاً: أفكار للتطبيق"></label>
   <label class="field"><span>النص</span><textarea class="inp" id="ntText" rows="5" placeholder="اكتب هون...">${n?esc(n.text):''}</textarea></label>
   <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px">اللون</span>
   <div class="chips" id="ntColors" style="margin-bottom:14px"></div>
   <div class="row">
-    <button class="btn" id="pinBtn" onclick="togglePin()">${notePinned?'📌 مثبّتة':'📌 ثبّت'}</button>
+    <button class="btn" id="pinBtn" onclick="togglePin()">${ic('pin')} ${notePinned?'مثبّتة':'ثبّت'}</button>
     <button class="btn primary" onclick="saveNote()">حفظ</button>
   </div>
-  ${n?`<button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="delNote('${n.id}')">🗑️ حذف الملاحظة</button>`:''}`);
+  ${n?`<button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="delNote('${n.id}')">${ic('trash')} حذف الملاحظة</button>`:''}`);
   renderNoteColors();
 }
-function togglePin(){notePinned=!notePinned;$('#pinBtn').innerHTML=notePinned?'📌 مثبّتة':'📌 ثبّت'}
+function togglePin(){notePinned=!notePinned;$('#pinBtn').innerHTML=ic('pin')+' '+(notePinned?'مثبّتة':'ثبّت')}
 function saveNote(){
   const title=$('#ntTitle').value.trim(),text=$('#ntText').value.trim();
   if(!title&&!text){toast('اكتب شي أول');return}
   if(editNoteId){const n=notes.find(x=>x.id===editNoteId);n.title=title;n.text=text;n.color=noteColor;n.pinned=notePinned}
   else notes.unshift({id:uid(),title,text,color:noteColor,pinned:notePinned,date:today()});
-  save.notes();closeModal();renderNotes();toast('انحفظت 📝')
+  save.notes();closeModal();renderNotes();toast('انحفظت الملاحظة')
 }
 function delNote(id){notes=notes.filter(x=>x.id!==id);save.notes();closeModal();renderNotes();toast('انمسحت')}
 
@@ -1194,9 +1288,9 @@ function renderReport(){reportMode==='daily'?dailyReport():reportMode==='monthly
 function lastNDays(n){const arr=[],d=new Date();for(let i=n-1;i>=0;i--){const dd=new Date(d);dd.setDate(d.getDate()-i);arr.push(localISO(dd))}return arr}
 function barChart(title,data,unit,opts){
   opts=opts||{};
-  if(!data.length||data.every(d=>!d.value))return `<div class="card"><h3><span class="dot"></span> ${title}</h3><div class="empty">لسا ما في بيانات كفاية</div></div>`;
+  if(!data.length||data.every(d=>!d.value))return `<div class="card"><h3>${title}</h3><div class="empty">لسا ما في بيانات كفاية</div></div>`;
   const vals=data.map(d=>d.value),max=Math.max(...vals,1),min=opts.fromMin?Math.min(...vals):0,range=(max-min)||1;
-  return `<div class="card"><h3><span class="dot" ${opts.color==='g'?'style="background:var(--green)"':''}></span> ${title}</h3>
+  return `<div class="card"><h3>${title}</h3>
    <div class="bars">${data.map(d=>{const hp=opts.fromMin?15+(d.value-min)/range*85:Math.max(4,d.value/max*100);
      return `<div class="b ${opts.color==='g'?'g':''}" style="height:${hp}%"><span>${d.label}</span></div>`}).join('')}</div>
    <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:22px">${unit||''}</div></div>`;
@@ -1209,10 +1303,10 @@ function chartsReport(){
   for(let i=5;i>=0;i--){const dt=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({mk:dt.getFullYear()+'-'+pad(dt.getMonth()+1),label:String(dt.getMonth()+1)})}
   const exp6=months.map(m=>({label:m.label,value:txns.filter(x=>monthKey(x.date)===m.mk&&x.type==='out'&&x.currency==='SYP').reduce((s,x)=>s+x.amount,0)}));
   $('#reportBody').innerHTML=
-    barChart('💧 المي — آخر ١٤ يوم',water14,'عدد الكاسات لكل يوم')+
-    barChart('😴 النوم — آخر ١٠ ليالي',sleep10,'ساعات النوم',{color:'g'})+
-    barChart('⚖️ الوزن — آخر ١٠ قياسات',weight10,'كغ',{color:'g',fromMin:true})+
-    barChart('💸 المصاريف — آخر ٦ شهور',exp6,'بالليرة · رقم = رقم الشهر');
+    barChart(ic('droplet')+' المي — آخر ١٤ يوم',water14,'عدد الكاسات لكل يوم')+
+    barChart(ic('bed')+' النوم — آخر ١٠ ليالي',sleep10,'ساعات النوم',{color:'g'})+
+    barChart(ic('weight')+' الوزن — آخر ١٠ قياسات',weight10,'كغ',{color:'g',fromMin:true})+
+    barChart(ic('banknote')+' المصاريف — آخر ٦ شهور',exp6,'بالليرة · رقم = رقم الشهر');
 }
 function dailyReport(){
   const t=today();
@@ -1221,15 +1315,15 @@ function dailyReport(){
   const g=gym[t];const sl=sleep.find(s=>s.date===t);const wt=weights.find(x=>x.date===t);
   const sum=(ty,cur)=>txns.filter(x=>x.date===t&&x.type===ty&&x.currency===cur).reduce((s,x)=>s+x.amount,0);
   $('#reportBody').innerHTML=`
-  <div class="card"><h3><span class="dot"></span> صحتك اليوم</h3>
-    <div class="item"><div class="ic">💧</div><div class="info"><b>المي</b><small>${w} من ${wg} كاسة</small></div><div class="amt">${Math.round(w/wg*100)}%</div></div>
-    <div class="item"><div class="ic">🍽️</div><div class="info"><b>الأكل</b><small>${ml.length} أكلة · ${fit} مناسبة</small></div></div>
-    <div class="item"><div class="ic">🏋️</div><div class="info"><b>الجيم</b><small>${g===true?'رحت 💪':g===false?'ما رحت':'ما سجّلت'}</small></div></div>
-    <div class="item"><div class="ic">😴</div><div class="info"><b>النوم</b><small>${sl?sl.hours+' ساعة':'ما سجّلت'}</small></div></div>
-    <div class="item"><div class="ic">⚖️</div><div class="info"><b>الوزن</b><small>${wt?wt.kg+' كغ':'ما سجّلت'}</small></div></div>
-    ${habits.length?(()=>{const done=habits.filter(h=>(habitLog[t]||{})[h.id]).length;return `<div class="item"><div class="ic">✅</div><div class="info"><b>الروتين</b><small>${done} من ${habits.length} عادة</small></div><div class="amt">${Math.round(done/habits.length*100)}%</div></div>`})():''}
+  <div class="card"><h3>${ic('heart')} صحتك اليوم</h3>
+    <div class="item"><div class="ic">${ic('droplet')}</div><div class="info"><b>المي</b><small>${w} من ${wg} كاسة</small></div><div class="amt">${Math.round(w/wg*100)}%</div></div>
+    <div class="item"><div class="ic">${ic('utensils')}</div><div class="info"><b>الأكل</b><small>${ml.length} أكلة · ${fit} مناسبة</small></div></div>
+    <div class="item"><div class="ic">${ic('dumbbell')}</div><div class="info"><b>الجيم</b><small>${g===true?'رحت':g===false?'ما رحت':'ما سجّلت'}</small></div></div>
+    <div class="item"><div class="ic">${ic('bed')}</div><div class="info"><b>النوم</b><small>${sl?sl.hours+' ساعة':'ما سجّلت'}</small></div></div>
+    <div class="item"><div class="ic">${ic('weight')}</div><div class="info"><b>الوزن</b><small>${wt?wt.kg+' كغ':'ما سجّلت'}</small></div></div>
+    ${habits.length?(()=>{const done=habits.filter(h=>(habitLog[t]||{})[h.id]).length;return `<div class="item"><div class="ic">${ic('checkCircle')}</div><div class="info"><b>الروتين</b><small>${done} من ${habits.length} عادة</small></div><div class="amt">${Math.round(done/habits.length*100)}%</div></div>`})():''}
   </div>
-  <div class="card"><h3><span class="dot" style="background:var(--green)"></span> جيبتك اليوم</h3>
+  <div class="card"><h3><span style="color:var(--green);display:flex">${ic('wallet')}</span> جيبتك اليوم</h3>
     <div class="grid2">
       <div class="stat"><div class="k">دخل</div><div class="v" style="color:var(--green);font-size:18px">${fmt(sum('in','SYP'))} ل.س${sum('in','USD')?'<br>'+fmt(sum('in','USD'))+'$':''}</div></div>
       <div class="stat"><div class="k">مصروف</div><div class="v" style="color:var(--red);font-size:18px">${fmt(sum('out','SYP'))} ل.س${sum('out','USD')?'<br>'+fmt(sum('out','USD'))+'$':''}</div></div>
@@ -1251,20 +1345,20 @@ function monthlyReport(){
   const topCat=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
   const netSYP=sum(mIn,'SYP')-sum(mOut,'SYP'),netUSD=sum(mIn,'USD')-sum(mOut,'USD');
   $('#reportBody').innerHTML=`
-  <div class="card"><h3><span class="dot"></span> صحتك هالشهر</h3>
-    <div class="item"><div class="ic">💧</div><div class="info"><b>متوسط المي</b><small>${avgWater} كاسة/يوم</small></div></div>
-    <div class="item"><div class="ic">🏋️</div><div class="info"><b>أيام الجيم</b><small>${gymDays} يوم هالشهر</small></div></div>
-    <div class="item"><div class="ic">😴</div><div class="info"><b>متوسط النوم</b><small>${avgSleep} ساعة/ليلة</small></div></div>
-    <div class="item"><div class="ic">⚖️</div><div class="info"><b>تغيّر الوزن</b><small>${wChange!==null?(wChange>0?'+':'')+wChange+' كغ':'ما في قياسات كفاية'}</small></div>${wChange!==null?`<div class="amt" style="color:${wChange<0?'var(--green)':'var(--amber)'}">${wChange<0?'📉':'📈'}</div>`:''}</div>
+  <div class="card"><h3>${ic('heart')} صحتك هالشهر</h3>
+    <div class="item"><div class="ic">${ic('droplet')}</div><div class="info"><b>متوسط المي</b><small>${avgWater} كاسة/يوم</small></div></div>
+    <div class="item"><div class="ic">${ic('dumbbell')}</div><div class="info"><b>أيام الجيم</b><small>${gymDays} يوم هالشهر</small></div></div>
+    <div class="item"><div class="ic">${ic('bed')}</div><div class="info"><b>متوسط النوم</b><small>${avgSleep} ساعة/ليلة</small></div></div>
+    <div class="item"><div class="ic">${ic('weight')}</div><div class="info"><b>تغيّر الوزن</b><small>${wChange!==null?(wChange>0?'+':'')+wChange+' كغ':'ما في قياسات كفاية'}</small></div>${wChange!==null?`<div class="amt" style="color:${wChange<0?'var(--green)':'var(--amber)'}">${wChange<0?ic('trendDown'):ic('trend')}</div>`:''}</div>
   </div>
-  <div class="card"><h3><span class="dot" style="background:var(--green)"></span> جيبتك هالشهر</h3>
+  <div class="card"><h3><span style="color:var(--green);display:flex">${ic('wallet')}</span> جيبتك هالشهر</h3>
     <div class="grid2" style="margin-bottom:12px">
-      <div class="stat"><div class="k">📥 مجموع الدخل</div><div class="v" style="color:var(--green);font-size:17px">${fmt(sum(mIn,'SYP'))} ل.س${sum(mIn,'USD')?'<br>'+fmt(sum(mIn,'USD'))+'$':''}</div></div>
-      <div class="stat"><div class="k">📤 مجموع المصروف</div><div class="v" style="color:var(--red);font-size:17px">${fmt(sum(mOut,'SYP'))} ل.س${sum(mOut,'USD')?'<br>'+fmt(sum(mOut,'USD'))+'$':''}</div></div>
+      <div class="stat"><div class="k"><span style="display:flex">${ic('inArrow')}</span> مجموع الدخل</div><div class="v" style="color:var(--green);font-size:17px">${fmt(sum(mIn,'SYP'))} ل.س${sum(mIn,'USD')?'<br>'+fmt(sum(mIn,'USD'))+'$':''}</div></div>
+      <div class="stat"><div class="k"><span style="display:flex">${ic('outArrow')}</span> مجموع المصروف</div><div class="v" style="color:var(--red);font-size:17px">${fmt(sum(mOut,'SYP'))} ل.س${sum(mOut,'USD')?'<br>'+fmt(sum(mOut,'USD'))+'$':''}</div></div>
     </div>
-    <div class="stat" style="text-align:center"><div class="k">💰 الصافي (ربح / خسارة)</div>
+    <div class="stat" style="text-align:center"><div class="k" style="justify-content:center"><span style="display:flex">${ic('wallet')}</span> الصافي (ربح / خسارة)</div>
       <div class="v" style="color:${netSYP>=0?'var(--green)':'var(--red)'};font-size:20px">${netSYP>=0?'+':''}${fmt(netSYP)} ل.س ${netUSD?' · '+(netUSD>=0?'+':'')+fmt(netUSD)+'$':''}</div></div>
-    ${topCat?`<div style="margin-top:12px;padding:12px;background:var(--surface2);border-radius:14px;font-size:14px">🔥 أكتر شي صرفت عليه: <b>${topCat[0]}</b> — ${fmt(topCat[1])} ل.س</div>`:''}
+    ${topCat?`<div style="margin-top:12px;padding:12px;background:var(--surface2);border-radius:14px;font-size:14px;display:flex;align-items:center;gap:8px"><span style="color:var(--amber);display:flex">${ic('flame')}</span> أكتر شي صرفت عليه: <b>${esc(topCat[0])}</b> — ${fmt(topCat[1])} ل.س</div>`:''}
   </div>`;
 }
 
@@ -1287,11 +1381,11 @@ function bmiInfo(){
 }
 function renderBMI(){
   const el=$('#bmiCard');const info=bmiInfo();
-  if(!info){el.innerHTML=`<h3><span class="dot"></span> مؤشر الكتلة (BMI)</h3><div class="empty">حط طولك ووزنك بالإعدادات ليطلعلك</div>`;return}
+  if(!info){el.innerHTML=`<h3>${ic('activity')} مؤشر الكتلة (BMI)</h3><div class="empty">حط طولك ووزنك بالإعدادات ليطلعلك</div>`;return}
   const tw=+profile.targetWeight;let goal='';
   if(tw){const diff=+(profile.weight-tw).toFixed(1);
-    goal=`<div style="margin-top:12px;padding:11px;background:var(--surface2);border-radius:12px;font-size:13px">🎯 هدفك: <b>${tw} كغ</b> · ${diff>0?'باقي '+diff+' كغ':diff<0?'تحت الهدف بـ '+Math.abs(diff)+' كغ':'وصلت للهدف! 🎉'}</div>`}
-  el.innerHTML=`<h3><span class="dot"></span> مؤشر الكتلة (BMI)</h3>
+    goal=`<div style="margin-top:12px;padding:11px;background:var(--surface2);border-radius:12px;font-size:13px;display:flex;align-items:center;gap:7px"><span style="color:var(--accent);display:flex">${ic('target')}</span><span>هدفك: <b>${tw} كغ</b> · ${diff>0?'باقي '+diff+' كغ':diff<0?'تحت الهدف بـ '+Math.abs(diff)+' كغ':'وصلت للهدف!'}</span></div>`}
+  el.innerHTML=`<h3>${ic('activity')} مؤشر الكتلة (BMI)</h3>
     <div style="display:flex;align-items:center;gap:16px">
       <div style="font-size:34px;font-weight:800;color:${info.col};line-height:1">${info.bmi}</div>
       <div><b style="color:${info.col};font-size:16px">${info.cat}</b>
@@ -1309,13 +1403,14 @@ function renderStreaks(){
   const w=calcStreak(d=>(water[d]||0)>=settings.waterGoal);
   const g=calcStreak(d=>gym[d]===true);
   const r=habits.length?calcStreak(d=>habits.every(h=>(habitLog[d]||{})[h.id])):0;
-  $('#streakCard').innerHTML=`<h3><span class="dot" style="background:var(--amber)"></span> سلاسل الالتزام 🔥</h3>
+  const cell=(v,lbl)=>`<div class="stat" style="text-align:center;padding:12px 6px">
+      <div class="v" style="font-size:22px;display:flex;align-items:center;justify-content:center;gap:5px">${v?`<span style="color:var(--amber);display:flex">${ic('flame')}</span>`:''}${v}</div>
+      <div class="k" style="justify-content:center">${lbl}</div></div>`;
+  $('#streakCard').innerHTML=`<h3><span style="color:var(--amber);display:flex">${ic('flame')}</span> سلاسل الالتزام</h3>
     <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;gap:8px">
-      <div class="stat" style="text-align:center;padding:12px 6px"><div class="v" style="font-size:22px">${w?'🔥':'·'} ${w}</div><div class="k">مي</div></div>
-      <div class="stat" style="text-align:center;padding:12px 6px"><div class="v" style="font-size:22px">${g?'🔥':'·'} ${g}</div><div class="k">جيم</div></div>
-      <div class="stat" style="text-align:center;padding:12px 6px"><div class="v" style="font-size:22px">${r?'🔥':'·'} ${r}</div><div class="k">روتين</div></div>
+      ${cell(w,'مي')}${cell(g,'جيم')}${cell(r,'روتين')}
     </div>
-    <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:10px">أيام متتالية — خلّي الشعلة شغّالة 💪</div>`;
+    <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:10px">أيام متتالية — خلّي الشعلة شغّالة</div>`;
 }
 
 /* ============ PROFILE ============ */
@@ -1332,7 +1427,7 @@ function saveProfile(){
   profile.name=$('#pName').value.trim();profile.height=$('#pHeight').value;
   profile.age=$('#pAge').value;profile.weight=+$('#pWeight').value||profile.weight;
   profile.targetWeight=+$('#pTarget').value||'';
-  save.profile();fillProfile();renderBMI();toast('انحفظ ملفّك ✅')
+  save.profile();fillProfile();renderBMI();toast('انحفظ ملفّك')
 }
 $('#photoInp').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
@@ -1344,7 +1439,7 @@ $('#photoInp').addEventListener('change',e=>{
       const c=document.createElement('canvas');c.width=cw;c.height=ch;
       c.getContext('2d').drawImage(img,0,0,cw,ch);
       try{profile.photo=c.toDataURL('image/jpeg',0.85)}catch(err){profile.photo=r.result}
-      save.profile();fillProfile();toast('انحفظت الصورة 📷');
+      save.profile();fillProfile();toast('انحفظت الصورة');
     };
     img.onerror=()=>{profile.photo=r.result;save.profile();fillProfile()};
     img.src=r.result;
@@ -1357,7 +1452,7 @@ function setTheme(t){
   settings.theme=t;save.settings();
   document.body.classList.add('theming');setTimeout(()=>document.body.classList.remove('theming'),480);
   document.documentElement.setAttribute('data-theme',t);
-  $('#themeBtn').textContent=t==='dark'?'🌙':'☀️';
+  $('#themeBtn').innerHTML=ic(t==='dark'?'moon':'sun');
   $('#thDark').classList.toggle('on',t==='dark');$('#thLight').classList.toggle('on',t==='light');
   document.querySelector('meta[name=theme-color]').content=t==='dark'?'#05160C':'#EDF4E2';
   const SB=capPlug('StatusBar');
@@ -1371,13 +1466,13 @@ $('#themeBtn').onclick=()=>setTheme(settings.theme==='dark'?'light':'dark');
 /* ============ SECURITY ============ */
 function toggleLock(){
   if(settings.lock){settings.lock=false;settings.pin='';save.settings();updateSecUI();toast('انطفى القفل');return}
-  openModal(`<h3>🔒 حدّد رمز (4 أرقام)</h3>
+  openModal(`<h3>${ic('lock')} حدّد رمز (4 أرقام)</h3>
   <label class="field"><span>الرمز</span><input class="inp" type="password" id="newPin" inputmode="numeric" maxlength="4" placeholder="••••"></label>
   <button class="btn primary" onclick="setPin()">تفعيل القفل</button>`);
 }
 function setPin(){
   const p=$('#newPin').value;if(!/^\d{4}$/.test(p)){toast('لازم 4 أرقام');return}
-  settings.lock=true;settings.pin=p;save.settings();closeModal();updateSecUI();toast('انفعّل القفل 🔒')
+  settings.lock=true;settings.pin=p;save.settings();closeModal();updateSecUI();toast('انفعّل القفل')
 }
 async function toggleBio(){
   if(settings.bio){settings.bio=false;save.settings();updateSecUI();toast('انطفت البصمة');return}
@@ -1386,7 +1481,7 @@ async function toggleBio(){
   if(!b){toast('البصمة مو متوفرة بهالنسخة');return}
   try{const r=await b.isAvailable();if(!r||!r.isAvailable){toast('جهازك ما بيدعم البصمة');return}}
   catch(e){toast('جهازك ما بيدعم البصمة');return}
-  settings.bio=true;save.settings();updateSecUI();toast('انفعّلت البصمة 👆');
+  settings.bio=true;save.settings();updateSecUI();toast('انفعّلت البصمة');
 }
 function updateSecUI(){
   const l=$('#lockToggle'),b=$('#bioToggle');
@@ -1417,7 +1512,7 @@ async function tryBio(){
 $('#bioBtn').onclick=tryBio;
 
 /* ============ DATA ============ */
-function testNotif(){Notify.perm().then(ok=>{if(ok)Notify.fire('G LIFE 🔔','التذكيرات شغّالة تمام!');else toast('فعّل الإشعارات من إعدادات الجهاز')})}
+function testNotif(){Notify.perm().then(ok=>{if(ok)Notify.fire('G LIFE','التذكيرات شغّالة تمام!');else toast('فعّل الإشعارات من إعدادات الجهاز')})}
 async function exportData(){
   const data={profile,settings,water,meals,gym,sleep,weights,txns,notes,habits,habitLog,reminders,budgets,recurring,customCats,goals,exported:new Date().toISOString()};
   const json=JSON.stringify(data,null,2);
@@ -1431,10 +1526,10 @@ async function exportData(){
       if(SH&&SH.share){
         try{await SH.share({title:fname,files:[uri.uri]})}
         catch(e){if(!/cancel/i.test(e&&e.message||''))await SH.share({title:fname,url:uri.uri})}
-        toast('اختار وين تحفظ النسخة 📤');
+        toast('اختار وين تحفظ النسخة');
       }else{
         await FS.writeFile({path:fname,data:json,directory:'DOCUMENTS',encoding:'utf8'});
-        toast('انحفظت بمجلد المستندات 📤');
+        toast('انحفظت بمجلد المستندات');
       }
       return;
     }catch(e){}
@@ -1458,7 +1553,7 @@ document.getElementById('importInp').addEventListener('change',e=>{
     ALL_KEYS.forEach(k=>{if(d[k]!==undefined)Store.set(k,d[k])});
     setTimeout(()=>location.reload(),400); // give the native mirror a moment to flush
 
-  }catch(err){toast('الملف مو صحيح ❌')}};
+  }catch(err){toast('الملف مو صحيح')}};
   r.readAsText(f);
 });
 
@@ -1478,6 +1573,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.bt
   });
 })();
 function init(){
+  hydrateIcons(); // swap <i data-ico> placeholders in static HTML for inline SVGs
   restoreFromPrefs(); // async: reloads once if localStorage was wiped but native mirror has data
   setTheme(settings.theme||'dark');
   try{$('#topDate').textContent=fmtFull(new Date())}catch(e){}
