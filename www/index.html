@@ -657,7 +657,19 @@ const fmt=n=>Number(n||0).toLocaleString('en-US');
 const pad=n=>String(n).padStart(2,'0');
 const arDays=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900)}
-function buzz(p){try{if(settings.haptics!==false&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function buzz(p){
+  try{
+    if(settings.haptics===false)return;
+    const H=capPlug('Haptics');
+    if(H&&H.impact){
+      if(Array.isArray(p)){if(H.notification)H.notification({type:'SUCCESS'}).catch(function(){});else H.vibrate({duration:250}).catch(function(){})}
+      else if(p<=8)H.impact({style:'LIGHT'}).catch(function(){});
+      else H.impact({style:'MEDIUM'}).catch(function(){});
+      return;
+    }
+    if(navigator.vibrate)navigator.vibrate(p);
+  }catch(e){}
+}
 
 /* ============ STATE ============ */
 let profile=Store.get('profile',{name:'',height:'',age:'',weight:'',photo:''});
@@ -1110,7 +1122,49 @@ function renderHistory(){
   }).join('');
 }
 
-/* ============ FX RATE (manual, offline) ============ */
+/* ============ FX RATE (sp.today auto-fetch + manual, offline-safe) ============ */
+function parseSpToday(html){
+  const re=/us-dollar\/damascus[^>]*>\s*([0-9][0-9.,]*)\s*</g;
+  const nums=[];let m;
+  while((m=re.exec(html))&&nums.length<2){const v=parseFloat(m[1].replace(/,/g,''));if(v>0)nums.push(v)}
+  if(!nums.length){
+    const i=html.indexOf('دمشق');
+    if(i>=0){const seg=html.slice(i,i+1500);const mm=seg.match(/>\s*([0-9][0-9.,]*)\s*</g)||[];
+      mm.slice(0,2).forEach(x=>{const v=parseFloat(x.replace(/[^0-9.]/g,''));if(v>0)nums.push(v)})}
+  }
+  if(!nums.length)return 0;
+  const avg=nums.reduce((a,b)=>a+b,0)/nums.length;
+  return Math.round(avg*100)/100;
+}
+let fxFetching=false;
+async function fetchFxOnline(silent){
+  if(fxFetching)return;fxFetching=true;
+  const btn=$('#fxFetchBtn');if(btn){btn.disabled=true;btn.style.opacity='.6'}
+  try{
+    const url='https://sp.today/currency/us-dollar';
+    let html='';
+    const C=window.Capacitor,HTTP=capPlug('CapacitorHttp');
+    if(C&&C.isNativePlatform&&C.isNativePlatform()&&HTTP&&HTTP.get){
+      const res=await HTTP.get({url,headers:{'User-Agent':'Mozilla/5.0 (Linux; Android 13; Mobile) Chrome/120'},connectTimeout:15000,readTimeout:15000});
+      html=typeof res.data==='string'?res.data:'';
+    }else{
+      const res=await fetch(url);html=await res.text();
+    }
+    const rate=parseSpToday(html);
+    if(rate>0){
+      fx.rate=rate;fx.updated=today();fx.src='sp.today';save.fx();renderMoney();
+      const inp=$('#fxRate');if(inp)inp.value=rate;
+      if(!silent)toast('السعر من sp.today: '+fmt(rate)+' ل.س');
+    }else if(!silent)toast('ما قدرت أقرأ السعر — دخّله يدوي');
+  }catch(e){if(!silent)toast('ما في نت أو الموقع مو متاح — دخّله يدوي')}
+  fxFetching=false;
+  const b2=$('#fxFetchBtn');if(b2){b2.disabled=false;b2.style.opacity=''}
+}
+function toggleFxAuto(){
+  fx.auto=!fx.auto;save.fx();
+  const c=$('#fxAutoChip');if(c){c.classList.toggle('on',fx.auto);c.textContent=fx.auto?'مفعّل':'مطفّي'}
+  if(fx.auto)fetchFxOnline(false);
+}
 function effSpent(list){
   const s=list.filter(x=>x.currency==='SYP').reduce((a,x)=>a+x.amount,0);
   const u=list.filter(x=>x.currency==='USD').reduce((a,x)=>a+x.amount,0);
@@ -1118,14 +1172,19 @@ function effSpent(list){
 }
 function openFx(){
   openModal(`<h3>${ic('exchange')} سعر صرف الدولار</h3>
-  <p style="color:var(--muted);font-size:13px;margin:0 0 14px">قديش الدولار الواحد بالليرة اليوم؟ حدّثه وقت ما بدك — بيتخزن عجهازك وبيصير رصيدك الكلي يطلع برقم واحد.</p>
-  <label class="field"><span>1 دولار = ؟ ليرة</span><input class="inp" type="number" id="fxRate" inputmode="numeric" value="${fx.rate||''}" placeholder="مثلاً: 15000"></label>
+  <p style="color:var(--muted);font-size:13px;margin:0 0 12px">جيبه تلقائياً من موقع sp.today (بده نت لحظة الجلب بس)، أو دخّله يدوي — وبيتخزن عجهازك.</p>
+  <button class="btn primary" id="fxFetchBtn" style="margin-bottom:12px" onclick="fetchFxOnline(false)">${ic('download')} جيب السعر من sp.today</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div style="font-size:13px"><b>تحديث تلقائي</b><div style="color:var(--muted);font-size:11px">كل ما تفتح التطبيق وفي نت</div></div>
+    <button class="chip ${fx.auto?'on':''}" id="fxAutoChip" onclick="toggleFxAuto()">${fx.auto?'مفعّل':'مطفّي'}</button>
+  </div>
+  <label class="field"><span>أو يدوياً: 1 دولار = ؟ ليرة</span><input class="inp" type="number" id="fxRate" inputmode="decimal" value="${fx.rate||''}" placeholder="مثلاً: 134"></label>
   <button class="btn primary" onclick="saveFx()">حفظ</button>
   ${fx.rate?`<button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="clearFx()">شيل سعر الصرف</button>`:''}`);
 }
 function saveFx(){const r=+$('#fxRate').value;if(!r||r<=0){toast('دخّل سعر صحيح');return}
-  fx.rate=r;fx.updated=today();save.fx();closeModal();renderMoney();toast('انحفظ سعر الصرف')}
-function clearFx(){fx.rate=0;fx.updated='';save.fx();closeModal();renderMoney()}
+  fx.rate=r;fx.updated=today();fx.src='';save.fx();closeModal();renderMoney();toast('انحفظ سعر الصرف')}
+function clearFx(){fx.rate=0;fx.updated='';fx.src='';save.fx();closeModal();renderMoney()}
 
 /* ============ INSIGHT (daily avg + forecast + last-month compare) ============ */
 function renderInsight(){
@@ -1172,7 +1231,7 @@ function renderMoney(){
     fxEl.innerHTML=`<div style="margin-top:12px;padding:11px;background:var(--surface2);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">
       <div><small style="color:var(--muted);font-size:11px">الرصيد الكلي (محوّل عالليرة)</small>
         <div style="font-weight:800;font-size:18px;color:${tot>=0?'var(--green)':'var(--red)'}">${tot>=0?'+':''}${fmt(Math.round(tot))} ل.س</div>
-        <small style="color:var(--muted);font-size:11px">السعر: ${fmt(fx.rate)} ل.س/$${fx.updated?' · '+fmtDate(fx.updated):''}</small></div>
+        <small style="color:var(--muted);font-size:11px">السعر: ${fmt(fx.rate)} ل.س/$${fx.src?' · '+fx.src:''}${fx.updated?' · '+fmtDate(fx.updated):''}</small></div>
       <button class="btn sm" onclick="openFx()">${ic('exchange')} حدّث</button></div>`;
   }else{
     fxEl.innerHTML=`<button class="btn sm" style="margin-top:12px;width:100%" onclick="openFx()">${ic('exchange')} حدّد سعر الصرف ليطلع رصيدك الكلي برقم واحد</button>`;
@@ -1691,14 +1750,18 @@ document.querySelectorAll('.pad button[data-k]').forEach(btn=>btn.onclick=()=>{
   else if(pinBuf.length<4)pinBuf+=k;
   drawPin();
   if(pinBuf.length===4){
-    if(pinBuf===settings.pin){$('#lock').classList.remove('on')}
-    else{toast('رمز غلط');pinBuf='';setTimeout(drawPin,200)}
+    if(pinBuf===settings.pin){buzz([25,40,25]);$('#lock').classList.remove('on')}
+    else{buzz(30);toast('رمز غلط');pinBuf='';setTimeout(drawPin,200)}
   }
 });
 async function tryBio(){
   const b=capPlug('NativeBiometric');
   if(!b||!b.verifyIdentity)return;
-  try{await b.verifyIdentity({reason:'افتح G LIFE',title:'G LIFE',subtitle:'أكّد هويتك'});$('#lock').classList.remove('on')}catch(e){}
+  buzz(10);
+  try{
+    await b.verifyIdentity({reason:'افتح G LIFE',title:'G LIFE',subtitle:'أكّد هويتك'});
+    buzz([25,40,25]);$('#lock').classList.remove('on');
+  }catch(e){buzz(30)}
 }
 $('#bioBtn').onclick=tryBio;
 
@@ -1763,6 +1826,15 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.bt
     if(A.minimizeApp)A.minimizeApp();else if(A.exitApp)A.exitApp();
   });
 })();
+async function askNotifOnce(){
+  if(settings.notifAsked)return;
+  const C=window.Capacitor;
+  if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+  settings.notifAsked=true;save.settings();
+  const ok=await Notify.perm(); // native permission dialog (Android 13+)
+  if(ok){Notify.scheduleWater();Notify.scheduleReminders()}
+  else toast('فعّل الإشعارات من إعدادات الجهاز ليوصلك التذكير');
+}
 function init(){
   hydrateIcons(); // swap <i data-ico> placeholders in static HTML for inline SVGs
   restoreFromPrefs(); // async: reloads once if localStorage was wiped but native mirror has data
@@ -1773,6 +1845,8 @@ function init(){
   if(settings.lock&&settings.pin)showLock();
   Notify.scheduleWater();Notify.scheduleReminders();
   setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('hide');setTimeout(()=>{s.style.display='none'},550)}},950);
+  setTimeout(askNotifOnce,2200);           // بعد ما تبين الواجهة
+  if(fx.auto)setTimeout(()=>fetchFxOnline(true),1500); // تحديث صامت لسعر الصرف
 }
 init();
 </script>

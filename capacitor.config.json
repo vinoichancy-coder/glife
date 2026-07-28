@@ -2,10 +2,23 @@
   "appId": "com.glife.app",
   "appName": "G LIFE",
   "webDir": "www",
+  "backgroundColor": "#05160C",
+  "android": {
+    "backgroundColor": "#05160C"
+  },
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_stat_glife",
       "iconColor": "#97C935"
+    },
+    "SplashScreen": {
+      "backgroundColor": "#05160C",
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "showSpinner": false,
+      "androidScaleType": "CENTER_INSIDE",
+      "splashFullScreen": false,
+      "splashImmersive": false
     }
   }
 }
