@@ -1,0 +1,11 @@
+{
+  "appId": "com.glife.app",
+  "appName": "G LIFE",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_glife",
+      "iconColor": "#97C935"
+    }
+  }
+}

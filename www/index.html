@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05160C" />
+<title>G LIFE</title>
+<style>
+/* ===== خطوط Cairo العربية — مدمجة للعمل بدون نت ===== */
+@font-face{font-family:'Cairo';src:url('fonts/Cairo-Light.ttf') format('truetype');font-weight:100 300;font-style:normal;font-display:swap}
+@font-face{font-family:'Cairo';src:url('fonts/Cairo-Regular.ttf') format('truetype');font-weight:400 600;font-style:normal;font-display:swap}
+@font-face{font-family:'Cairo';src:url('fonts/Cairo-Bold.ttf') format('truetype');font-weight:700 900;font-style:normal;font-display:swap}
+:root{
+  --bg:#05160C; --bg2:#0B2D18;
+  --surface:rgba(255,255,255,.05); --surface2:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.11);
+  --accent:#97C935; --accent2:#C2EA5E;
+  --on-accent:#08260F;
+  --green:#3FD97A; --red:#F87171; --amber:#FBBF24;
+  --text:#EAF5E6; --muted:#9DB79C;
+  --radius:20px; --radius-sm:14px;
+  --glow:0 0 30px rgba(151,201,53,.38);
+  --shadow:0 10px 30px rgba(0,0,0,.38);
+}
+[data-theme="light"]{
+  --bg:#EDF4E2; --bg2:#DEEDCF;
+  --surface:rgba(255,255,255,.78); --surface2:rgba(255,255,255,.96);
+  --border:rgba(30,70,25,.12);
+  --accent:#6BA524; --accent2:#8CC63F;
+  --on-accent:#FFFFFF;
+  --text:#14311A; --muted:#5A7058;
+  --shadow:0 10px 30px rgba(30,70,25,.14);
+  --glow:0 0 24px rgba(107,165,36,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Cairo","Segoe UI",Roboto,-apple-system,"Noto Sans Arabic",system-ui,sans-serif;
+  font-weight:400;font-synthesis:none;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(151,201,53,.16), transparent 60%),
+    radial-gradient(1000px 500px at 0% 110%, rgba(63,217,122,.12), transparent 55%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top);
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;color:inherit;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:16px}
+
+/* App shell */
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;position:relative;z-index:1}
+header.topbar{
+  padding:16px 18px 10px;display:flex;align-items:center;gap:12px;
+}
+.avatar{width:44px;height:44px;border-radius:14px;object-fit:cover;background:var(--surface2);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)}
+.hello small{color:var(--muted);font-size:12px;display:block}
+.hello b{font-size:17px;font-weight:700}
+.topbar .spacer{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:18px}
+.icon-btn.on{border-color:var(--accent);box-shadow:var(--glow)}
+
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 16px 96px;-webkit-overflow-scrolling:touch}
+.screen{display:none}
+.screen.active{display:block}
+/* quick fade on tab switch — no sliding, no stagger */
+.screen.active{animation:fadeQuick .15s ease}
+@keyframes fadeQuick{from{opacity:0}to{opacity:1}}
+#waterArc{transition:stroke-dashoffset .6s cubic-bezier(.3,.8,.3,1)}
+.bars .b{transform-origin:bottom;animation:barGrow .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes barGrow{from{transform:scaleY(.02)}to{transform:scaleY(1)}}
+.theming,.theming *{transition:background-color .4s ease,color .4s ease,border-color .4s ease,box-shadow .4s ease,fill .4s ease!important}
+/* static background orbs — no animation, no live blur (cheap on mobile GPUs) */
+.orbs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.orbs span{position:absolute;border-radius:50%;opacity:.5;background:radial-gradient(circle,var(--accent2) 0%,transparent 62%)}
+.orbs span:nth-child(1){width:300px;height:300px;top:-70px;right:-70px;opacity:.22}
+.orbs span:nth-child(2){width:260px;height:260px;bottom:6%;left:-90px;background:radial-gradient(circle,var(--accent) 0%,transparent 62%);opacity:.17}
+.orbs span:nth-child(3){width:210px;height:210px;top:42%;right:-60px;opacity:.13}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.active{animation:none}.bars .b{animation:none}#waterArc{transition:none}.orbs span{animation:none}}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:var(--glow)}
+.sec-title{font-size:13px;color:var(--muted);margin:18px 4px 8px;font-weight:600;letter-spacing:.3px}
+
+/* collapsible record cards */
+details.dcard{padding:0}
+details.dcard summary{list-style:none;display:flex;align-items:center;gap:8px;padding:15px 16px;
+  font-weight:700;font-size:15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+details.dcard summary::-webkit-details-marker{display:none}
+details.dcard summary .arr{margin-inline-start:auto;color:var(--muted);font-size:13px;transition:transform .2s}
+details.dcard[open] summary .arr{transform:rotate(180deg)}
+details.dcard .dbody{padding:0 14px 14px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:22px;font-weight:800;margin-top:4px;line-height:1.1}
+.stat .v small{font-size:12px;font-weight:600;color:var(--muted)}
+
+/* Water ring */
+.water-wrap{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:120px;height:120px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .center b{font-size:26px;font-weight:800}
+.ring .center small{font-size:11px;color:var(--muted)}
+.water-actions{flex:1;display:flex;flex-direction:column;gap:8px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:14px;
+  font-weight:700;font-size:15px;background:var(--surface2);border:1px solid var(--border);width:100%;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#6BA524);border:none;color:var(--on-accent);box-shadow:var(--glow)}
+.btn.green{background:linear-gradient(135deg,var(--green),#10B981);border:none;color:#04231a}
+.btn.red{background:linear-gradient(135deg,var(--red),#EF4444);border:none;color:#2b0808}
+.btn.ghost{background:transparent}
+.btn.sm{padding:9px 12px;font-size:13px;width:auto}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+
+/* Inputs */
+label.field{display:block;margin-bottom:12px}
+label.field span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input.inp,select.inp,textarea.inp{width:100%;padding:13px 14px;border-radius:13px;background:var(--surface2);
+  border:1px solid var(--border);color:var(--text);outline:none}
+input.inp:focus,select.inp:focus,textarea.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(151,201,53,.20)}
+select.inp{appearance:none}
+
+/* Segmented */
+.seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:13px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--on-accent);box-shadow:var(--glow)}
+.seg.green button.on{background:var(--green);color:#04231a}
+.seg.red button.on{background:var(--red);color:#2b0808}
+
+/* List items */
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--surface2);margin-bottom:8px}
+.item .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--surface)}
+.item .info{flex:1;min-width:0}
+.item .info b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .info small{color:var(--muted);font-size:12px}
+.item .amt{font-weight:800;font-size:15px}
+.del{color:var(--muted);font-size:17px;min-width:42px;min-height:42px;margin:-6px -4px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.empty{text-align:center;color:var(--muted);padding:22px;font-size:13px}
+.empty::before{content:"";display:block;width:52px;height:52px;margin:0 auto 10px;
+  background:url(logo-mark.png) center/contain no-repeat;opacity:.15;filter:grayscale(.2)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 13px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);font-size:13px;font-weight:600}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
+
+/* week gym */
+.week{display:flex;gap:6px;justify-content:space-between}
+.day{flex:1;text-align:center}
+.day .d{width:100%;aspect-ratio:1;border-radius:12px;background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:4px}
+.day .d.on{background:linear-gradient(135deg,var(--green),#10B981);color:#04231a;border:none}
+.day .d.off{opacity:.5}
+.day small{font-size:10px;color:var(--muted)}
+
+/* bars chart */
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
+.bars .b{flex:1;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:6px 6px 0 0;min-height:4px;position:relative}
+.bars .b.g{background:linear-gradient(180deg,var(--green),#10B981)}
+.bars .b span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted)}
+
+.catbar{margin-bottom:10px}
+.catbar .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.catbar .track{height:9px;border-radius:6px;background:var(--surface2);overflow:hidden}
+.catbar .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+
+/* Bottom nav */
+nav.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(8,11,20,0),var(--bg) 45%)}
+[data-theme="light"] nav.tabs{background:linear-gradient(180deg,rgba(238,242,249,0),var(--bg) 45%)}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;color:var(--muted);font-size:11.5px;font-weight:600;border-radius:14px}
+nav.tabs button .ti{font-size:20px;transition:.2s}
+nav.tabs button.on{color:var(--accent)}
+nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px rgba(151,201,53,.6))}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(4,7,14,.66);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:520px;background:var(--bg2);border:1px solid var(--border);border-bottom:none;
+  border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .3s ease}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h3{margin:0 0 16px;font-size:17px}
+.sheet .handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px}
+
+/* Lock screen */
+#lock{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,var(--bg),var(--bg2));
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px}
+#lock.on{display:flex}
+#lock .logo{font-size:40px;font-weight:900;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#lock .logo-img{width:210px;height:auto;filter:drop-shadow(0 0 34px rgba(151,201,53,.55)) drop-shadow(0 14px 40px rgba(0,0,0,.5))}
+/* intro splash */
+#splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%, #0E5A1E, #05160C 72%);transition:opacity .5s ease;opacity:1}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .logo-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+#splash .glow{position:absolute;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle, rgba(151,201,53,.38), transparent 68%);animation:splashglow 2.2s ease-in-out infinite}
+#splash img{position:relative;width:min(56vw,240px);animation:splashpop .55s cubic-bezier(.2,.85,.25,1);
+  filter:drop-shadow(0 0 34px rgba(151,201,53,.5))}
+#splash .tagline{margin-top:10px;color:#C9E7A8;font-size:14px;font-weight:600;letter-spacing:.3px;
+  opacity:0;animation:splashfade .35s ease .2s forwards}
+#splash .loader{margin-top:30px;width:160px;height:5px;border-radius:4px;background:rgba(255,255,255,.13);overflow:hidden;
+  opacity:0;animation:splashfade .3s ease .15s forwards}
+#splash .loader i{display:block;height:100%;width:0;border-radius:4px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 12px rgba(151,201,53,.7);
+  animation:splashload .65s cubic-bezier(.4,.1,.2,1) .15s forwards}
+@keyframes splashpop{0%{transform:scale(.72);opacity:0}55%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+@keyframes splashglow{0%,100%{transform:scale(.85);opacity:.45}50%{transform:scale(1.12);opacity:.9}}
+@keyframes splashfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes splashload{0%{width:0}70%{width:88%}100%{width:100%}}
+@media (prefers-reduced-motion:reduce){#splash .glow,#splash img,#splash .loader i,#splash .tagline{animation-duration:.01ms}}
+.pin-dots{display:flex;gap:14px;margin:6px 0 10px}
+.pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);opacity:.4;transition:.15s}
+.pin-dots i.f{opacity:1;background:var(--accent)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:280px;width:100%}
+.pad button{aspect-ratio:1.3;border-radius:16px;background:var(--surface);border:1px solid var(--border);font-size:22px;font-weight:700}
+.pad button:active{background:var(--accent);color:var(--on-accent)}
+
+/* Toast */
+#toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-80px);
+  background:var(--accent);color:var(--on-accent);padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;z-index:200;
+  transition:.3s;box-shadow:var(--glow);opacity:0}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.logo-mark{font-weight:900;letter-spacing:1px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* full-screen overlay (history) */
+.fullview{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,var(--bg),var(--bg2));
+  display:none;flex-direction:column;max-width:520px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+.fullview.on{display:flex;animation:fade .3s ease}
+.fv-head{display:flex;align-items:center;gap:12px;padding:14px 16px}
+/* notes */
+.notes-grid{columns:2;column-gap:12px}
+.note{break-inside:avoid;-webkit-column-break-inside:avoid;margin-bottom:12px;border-radius:16px;padding:14px;
+  border:1px solid var(--border);border-top:3px solid var(--accent);background:var(--surface);
+  box-shadow:var(--shadow);position:relative}
+.note:active{transform:scale(.98)}
+.note b{display:block;font-size:14px;margin-bottom:6px;padding-left:16px}
+.note p{margin:0;font-size:13px;white-space:pre-wrap;word-break:break-word;line-height:1.55;opacity:.9}
+.note .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:var(--muted)}
+.note .pin{position:absolute;top:10px;left:10px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="orbs"><span></span><span></span><span></span></div>
+
+<!-- INTRO SPLASH -->
+<div id="splash">
+  <div class="logo-wrap"><span class="glow"></span><img src="logo-mark.png" alt="G LIFE" /></div>
+  <div class="tagline">نظّم حياتك… يوم بيوم 🌿</div>
+  <div class="loader"><i></i></div>
+</div>
+
+<!-- LOCK -->
+<div id="lock">
+  <img src="logo-mark.png" class="logo-img" alt="G LIFE" />
+  <div style="color:var(--muted);font-size:13px">دخّل رمز القفل</div>
+  <div class="pin-dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad">
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button id="bioBtn" style="font-size:20px">👆</button><button data-k="0">0</button><button data-k="del">⌫</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="avatar" id="topAvatar">G</div>
+    <div class="hello"><small id="topDate">يومك الحلو يبلش هون</small><b id="topName">أهلاً فيك</b></div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="themeBtn">🌙</button>
+    <button class="icon-btn" id="settingsBtn" onclick="go('settings')">⚙️</button>
+  </header>
+
+  <main>
+    <!-- ============ صحتي ============ -->
+    <section class="screen active" id="s-health">
+      <div class="card" id="streakCard"></div>
+      <div class="card">
+        <h3><span class="dot"></span> شرب المي</h3>
+        <div class="water-wrap">
+          <div class="ring">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--surface2)" stroke-width="12"/>
+              <circle id="waterArc" cx="60" cy="60" r="52" fill="none" stroke="url(#wg)" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+              <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#C2EA5E"/><stop offset="1" stop-color="#97C935"/></linearGradient></defs>
+            </svg>
+            <div class="center"><b id="waterCount">0</b><small id="waterGoalLbl">/ 8 كاسة</small></div>
+          </div>
+          <div class="water-actions">
+            <button class="btn primary" onclick="addWater(1)">+ كاسة مي 💧</button>
+            <div class="row">
+              <button class="btn sm" onclick="addWater(-1)">−</button>
+              <button class="btn sm" onclick="openWaterSettings()">⚙️ الإعدادات</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="stat"><div class="k">💤 آخر نومة</div><div class="v" id="stSleep">—</div></div>
+        <div class="stat"><div class="k">⚖️ وزنك</div><div class="v" id="stWeight">—</div></div>
+      </div>
+
+      <div class="sec-title">🏋️ الجيم — هالأسبوع</div>
+      <div class="card">
+        <div class="week" id="gymWeek"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn green" onclick="markGym(true)">✅ رحت اليوم</button>
+          <button class="btn" onclick="markGym(false)">❌ ما رحت</button>
+        </div>
+      </div>
+
+      <div class="sec-title">⚡ تسجيل سريع</div>
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn" onclick="openSleep()">😴 نومة</button>
+        <button class="btn" onclick="openWeight()">⚖️ وزن</button>
+        <button class="btn" onclick="openMeal()">🍽️ أكلة</button>
+      </div>
+
+      <div class="card" id="bmiCard"></div>
+
+      <div class="sec-title">📋 سجلاتك</div>
+      <details class="card dcard">
+        <summary>😴 آخر نومات <span class="arr">▾</span></summary>
+        <div class="dbody" id="sleepList"></div>
+      </details>
+      <details class="card dcard">
+        <summary>⚖️ تغيّر الوزن <span class="arr">▾</span></summary>
+        <div class="dbody" id="weightChart"></div>
+      </details>
+      <details class="card dcard">
+        <summary>🍽️ أكل اليوم <span class="arr">▾</span></summary>
+        <div class="dbody" id="mealList"></div>
+      </details>
+    </section>
+
+    <!-- ============ جيبتي ============ -->
+    <section class="screen" id="s-money">
+      <div class="grid2">
+        <div class="stat"><div class="k">📥 دخل اليوم</div><div class="v" style="color:var(--green)" id="mIncomeToday">0</div></div>
+        <div class="stat"><div class="k">📤 مصروف اليوم</div><div class="v" style="color:var(--red)" id="mExpenseToday">0</div></div>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span> رصيد هالشهر</h3>
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div><small style="color:var(--muted);font-size:12px">صافي (ليرة)</small>
+            <div style="font-size:24px;font-weight:800" id="mNetSYP">0</div></div>
+          <div style="text-align:left"><small style="color:var(--muted);font-size:12px">صافي (دولار)</small>
+            <div style="font-size:24px;font-weight:800" id="mNetUSD">0</div></div>
+        </div>
+      </div>
+
+      <div id="budgetCard"></div>
+
+      <button class="btn primary" onclick="openTxn()" style="margin-bottom:14px">+ سجّل حركة (دخل / مصروف)</button>
+
+      <div class="sec-title">📊 وين رايحة مصاريفك — هالشهر</div>
+      <div class="card" id="catBreak"><div class="empty">لسا ما في مصاريف مسجلة</div></div>
+
+      <div class="sec-title">🧾 حركات اليوم</div>
+      <div class="card"><div id="txnList"></div></div>
+      <button class="btn" onclick="openHistory()">📜 كل الحركات + بحث</button>
+      <button class="btn" onclick="openRecurring()" style="margin-top:10px">🔁 المعاملات المتكررة</button>
+      <button class="btn" onclick="openGoals()" style="margin-top:10px">🎯 أهداف الادخار</button>
+    </section>
+
+    <!-- ============ التقارير ============ -->
+    <section class="screen" id="s-reports">
+      <div class="seg" style="margin-bottom:14px">
+        <button id="rDaily" class="on" onclick="switchReport('daily')">يومي</button>
+        <button id="rMonthly" onclick="switchReport('monthly')">شهري</button>
+        <button id="rCharts" onclick="switchReport('charts')">📈 رسوم</button>
+      </div>
+      <div id="reportBody"></div>
+    </section>
+
+    <!-- ============ روتيني ============ -->
+    <section class="screen" id="s-routine">
+      <div class="sec-title">✅ روتيني اليومي</div>
+      <div class="card">
+        <button class="btn primary" onclick="openHabit()">+ عادة جديدة</button>
+        <div id="habitList" style="margin-top:12px"></div>
+      </div>
+      <div class="sec-title">⏰ تذكيراتي</div>
+      <div class="card">
+        <button class="btn primary" onclick="openReminder()">+ تذكير جديد</button>
+        <div id="reminderList" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ============ ملاحظات ============ -->
+    <section class="screen" id="s-notes">
+      <button class="btn primary" onclick="openNote()" style="margin-bottom:12px">+ ملاحظة جديدة</button>
+      <input class="inp" id="noteSearch" placeholder="🔍 دوّر بملاحظاتك" oninput="renderNotes()" style="margin-bottom:14px">
+      <div class="notes-grid" id="notesGrid"></div>
+    </section>
+
+    <!-- ============ الإعدادات ============ -->
+    <section class="screen" id="s-settings">
+      <div class="sec-title">👤 ملفّك</div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+          <label style="cursor:pointer">
+            <div class="avatar" id="profAvatar" style="width:60px;height:60px;border-radius:18px;font-size:22px">G</div>
+            <input type="file" accept="image/*" id="photoInp" hidden>
+          </label>
+          <div style="color:var(--muted);font-size:12px">دوس على الصورة لتغيّرها</div>
+        </div>
+        <label class="field"><span>اسمك</span><input class="inp" id="pName" placeholder="مثلاً: أنس"></label>
+        <div class="row">
+          <label class="field"><span>الطول (سم)</span><input class="inp" type="number" id="pHeight" inputmode="numeric"></label>
+          <label class="field"><span>العمر</span><input class="inp" type="number" id="pAge" inputmode="numeric"></label>
+        </div>
+        <label class="field"><span>الوزن (كغ)</span><input class="inp" type="number" id="pWeight" inputmode="decimal"></label>
+        <label class="field"><span>هدف الوزن (كغ) — اختياري</span><input class="inp" type="number" id="pTarget" inputmode="decimal" placeholder="مثلاً: 75"></label>
+        <button class="btn primary" onclick="saveProfile()">حفظ الملف</button>
+      </div>
+
+      <div class="sec-title">🎨 المظهر</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><b>الوضع الليلي / النهاري</b><div style="color:var(--muted);font-size:12px">بدّل شكل التطبيق</div></div>
+          <div class="seg" style="width:auto"><button id="thDark" class="on" onclick="setTheme('dark')">🌙</button><button id="thLight" onclick="setTheme('light')">☀️</button></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div><b>📳 الاهتزاز عند اللمس</b><div style="color:var(--muted);font-size:12px">إحساس خفيف عند الضغط</div></div>
+          <button class="chip" id="hapticToggle" onclick="toggleHaptics()">مفعّل</button>
+        </div>
+      </div>
+
+      <div class="sec-title">🔒 الأمان</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div><b>قفل التطبيق</b><div style="color:var(--muted);font-size:12px">رمز عند فتح التطبيق</div></div>
+          <button class="chip" id="lockToggle" onclick="toggleLock()">مطفّي</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><b>فتح بالبصمة</b><div style="color:var(--muted);font-size:12px">إذا جهازك بيدعم</div></div>
+          <button class="chip" id="bioToggle" onclick="toggleBio()">مطفّي</button>
+        </div>
+      </div>
+
+      <div class="sec-title">💧 تذكير المي</div>
+      <div class="card">
+        <button class="btn" onclick="openWaterSettings()">⚙️ عدّل مواعيد تذكير المي</button>
+        <button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="testNotif()">🔔 جرّب إشعار الآن</button>
+      </div>
+
+      <div class="sec-title">🏷️ التصنيفات</div>
+      <div class="card">
+        <button class="btn" onclick="openCatManager()">🏷️ إدارة تصنيفات جيبتي</button>
+      </div>
+
+      <div class="sec-title">🗄️ البيانات</div>
+      <div class="card">
+        <button class="btn" onclick="exportData()">📤 تصدير نسخة احتياطية</button>
+        <label class="btn" style="margin-top:10px;display:flex;cursor:pointer">📥 استرجاع نسخة احتياطية
+          <input type="file" accept="application/json,.json" id="importInp" hidden></label>
+        <button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="resetAll()">🗑️ مسح كل البيانات</button>
+      </div>
+      <div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 24px">
+        <img src="logo-mark.png" alt="G LIFE" style="height:52px;opacity:.9;display:block;margin:0 auto 6px"/>
+        نسخة ١.٠
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="on" data-tab="health" onclick="go('health')"><span class="ti">❤️</span>صحتي</button>
+    <button data-tab="money" onclick="go('money')"><span class="ti">💰</span>جيبتي</button>
+    <button data-tab="routine" onclick="go('routine')"><span class="ti">✅</span>روتيني</button>
+    <button data-tab="notes" onclick="go('notes')"><span class="ti">📝</span>ملاحظات</button>
+    <button data-tab="reports" onclick="go('reports')"><span class="ti">📊</span>تقارير</button>
+  </nav>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet"><div class="handle"></div><div id="modalBody"></div></div>
+</div>
+
+<!-- HISTORY -->
+<div id="historyView" class="fullview">
+  <header class="fv-head">
+    <button class="icon-btn" onclick="closeHistory()">→</button>
+    <b style="flex:1;font-size:16px">سجل الحركات</b>
+  </header>
+  <div style="padding:0 16px">
+    <input class="inp" id="histSearch" placeholder="🔍 دوّر بالتصنيف أو الملاحظة" oninput="renderHistory()" style="margin-bottom:10px">
+    <div class="seg" id="histTypeSeg" style="margin-bottom:10px">
+      <button class="on" onclick="setHistType('all')">الكل</button>
+      <button onclick="setHistType('in')">دخل</button>
+      <button onclick="setHistType('out')">مصروف</button>
+    </div>
+    <input class="inp" type="month" id="histMonth" oninput="renderHistory()" style="margin-bottom:12px">
+  </div>
+  <div id="histList" style="flex:1;overflow-y:auto;padding:0 16px 24px"></div>
+</div>
+
+<script>
+/* ============ STORAGE (offline, phone-safe) ============ */
+/* localStorage is the fast primary store; every write is mirrored to Capacitor
+   Preferences (native SharedPreferences) so data survives WebView storage wipes. */
+const ALL_KEYS=['profile','settings','water','meals','gym','sleep','weights','txns','notes','habits','habitLog','reminders','budgets','recurring','customCats','goals'];
+function capPlug(name){const C=window.Capacitor;return (C&&C.Plugins&&C.Plugins[name])||null}
+function mirrorPref(k,s){const p=capPlug('Preferences');if(p&&p.set){p.set({key:k,value:s}).catch(function(){})}}
+const Store={mem:{},get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return (k in this.mem)?this.mem[k]:d}},
+set(k,v){const s=JSON.stringify(v);try{localStorage.setItem(k,s)}catch(e){this.mem[k]=v}mirrorPref(k,s)}};
+async function restoreFromPrefs(){
+  const p=capPlug('Preferences');if(!p||!p.get)return;
+  try{
+    if(ALL_KEYS.some(k=>localStorage.getItem(k)!==null))return; // localStorage intact — nothing to do
+    let found=false;
+    for(const k of ALL_KEYS){
+      const r=await p.get({key:k});
+      if(r&&r.value){localStorage.setItem(k,r.value);found=true}
+    }
+    if(found)location.reload(); // localStorage was wiped — recovered from native mirror
+  }catch(e){}
+}
+
+/* ============ HELPERS ============ */
+const $=s=>document.querySelector(s);
+const localISO=(d=new Date())=>{const o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,10)};
+const today=()=>localISO();
+const AR_MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const AR_WDAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function fmtDate(iso){const [y,m,d]=iso.split('-').map(Number);return d+' '+AR_MONTHS[m-1]}
+function fmtFull(dt){return AR_WDAYS[dt.getDay()]+'، '+dt.getDate()+' '+AR_MONTHS[dt.getMonth()]}
+const monthKey=(d=today())=>d.slice(0,7);
+const uid=()=>Date.now()+''+Math.floor(Math.random()*999);
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const arDays=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900)}
+function buzz(p){try{if(settings.haptics!==false&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+
+/* ============ STATE ============ */
+let profile=Store.get('profile',{name:'',height:'',age:'',weight:'',photo:''});
+let settings=Store.get('settings',{theme:'dark',lock:false,pin:'',bio:false,waterGoal:8,waterInterval:120,waterStart:8,waterEnd:23});
+let water=Store.get('water',{});      // {date:count}
+let meals=Store.get('meals',[]);
+let gym=Store.get('gym',{});          // {date:bool}
+let sleep=Store.get('sleep',[]);
+let weights=Store.get('weights',[]);
+let txns=Store.get('txns',[]);
+let notes=Store.get('notes',[]);
+let habits=Store.get('habits',[]);
+let habitLog=Store.get('habitLog',{});
+let reminders=Store.get('reminders',[]);
+let budgets=Store.get('budgets',{SYP:0,USD:0});
+let customCats=Store.get('customCats',{exp:[],inc:[],icons:{}});
+let recurring=Store.get('recurring',[]);
+let goals=Store.get('goals',[]);
+
+const save={goals:()=>Store.set('goals',goals),recurring:()=>Store.set('recurring',recurring),customCats:()=>Store.set('customCats',customCats),budgets:()=>Store.set('budgets',budgets),notes:()=>Store.set('notes',notes),habits:()=>Store.set('habits',habits),habitLog:()=>Store.set('habitLog',habitLog),reminders:()=>Store.set('reminders',reminders),profile:()=>Store.set('profile',profile),settings:()=>Store.set('settings',settings),
+water:()=>Store.set('water',water),meals:()=>Store.set('meals',meals),gym:()=>Store.set('gym',gym),
+sleep:()=>Store.set('sleep',sleep),weights:()=>Store.set('weights',weights),txns:()=>Store.set('txns',txns)};
+
+/* ============ NOTIFICATIONS (Capacitor native + web fallback) ============ */
+const Notify={
+  cap(){return capPlug('LocalNotifications')},
+  async perm(){
+    if(this.cap()){try{const r=await this.cap().requestPermissions();return r.display==='granted'}catch(e){return false}}
+    if('Notification'in window){const p=await Notification.requestPermission();return p==='granted'}
+    return false;
+  },
+  async fire(title,body){
+    if(this.cap()){try{await this.cap().schedule({notifications:[{id:Math.floor(Math.random()*100000),title,body,schedule:{at:new Date(Date.now()+800)}}]});return}catch(e){}}
+    if('Notification'in window&&Notification.permission==='granted'){new Notification(title,{body});return}
+    toast(title);
+  },
+  async scheduleWater(){
+    const c=this.cap();if(!c)return;
+    try{
+      await c.cancel({notifications:Array.from({length:48},(_,i)=>({id:1000+i}))});
+      const {waterInterval,waterStart,waterEnd}=settings;
+      const list=[];let id=1000,slot=0;
+      for(let m=waterStart*60;m<=waterEnd*60&&slot<48;m+=waterInterval){
+        const h=Math.floor(m/60),mm=m%60;
+        list.push({id:id++,title:'وقت المي 💧',body:'خود كاسة مي هلق — جسمك بيشكرك',schedule:{on:{hour:h,minute:mm},repeats:true,allowWhileIdle:true}});
+        slot++;
+      }
+      if(list.length)await c.schedule({notifications:list});
+    }catch(e){}
+  },
+  async scheduleReminders(){
+    const c=this.cap();if(!c)return;
+    try{
+      const ids=[];for(let i=2000;i<2100;i++)ids.push({id:i});for(let i=3000;i<3300;i++)ids.push({id:i});
+      await c.cancel({notifications:ids});
+      const list=[];
+      habits.forEach((h,hi)=>{if(h.remind&&h.hour!=null)list.push({id:2000+hi,title:(h.emoji||'⏰')+' '+h.name,body:'وقت روتينك 👊',schedule:{on:{hour:h.hour,minute:h.minute},repeats:true,allowWhileIdle:true}})});
+      reminders.forEach((r,ri)=>{if(!r.enabled)return;
+        const days=(r.days&&r.days.length)?r.days:[0,1,2,3,4,5,6];
+        days.forEach((d,di)=>list.push({id:3000+ri*7+di,title:'⏰ '+r.title,body:'تذكير من G LIFE',schedule:{on:{weekday:d+1,hour:r.hour,minute:r.minute},repeats:true,allowWhileIdle:true}}));
+      });
+      if(list.length)await c.schedule({notifications:list});
+    }catch(e){}
+  }
+};
+
+/* ============ NAVIGATION ============ */
+function go(tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('#s-'+tab).classList.add('active');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('#settingsBtn').classList.toggle('on',tab==='settings');
+  $('main').scrollTop=0;
+  if(tab==='money')renderMoney();
+  if(tab==='routine')renderRoutine();
+  if(tab==='reports')renderReport();
+  if(tab==='notes')renderNotes();
+  if(tab==='health')renderHealth();
+}
+
+/* ============ MODAL ============ */
+function openModal(html){$('#modalBody').innerHTML=html;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+
+/* ============ WATER ============ */
+function renderWater(){
+  const g=settings.waterGoal,c=water[today()]||0;
+  animNum($('#waterCount'),c);
+  $('#waterGoalLbl').textContent='/ '+g+' كاسة';
+  const circ=2*Math.PI*52;
+  $('#waterArc').style.strokeDashoffset=circ*(1-Math.min(c/g,1));
+}
+function animNum(el,to,suffix){
+  if(!el)return;suffix=suffix||'';
+  const from=Number(el._v||0);el._v=to;
+  if(from===to){el.textContent=to+suffix;return}
+  const t0=performance.now(),dur=550;
+  function step(t){const p=Math.min(1,(t-t0)/dur);const e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(from+(to-from)*e)+suffix;if(p<1)requestAnimationFrame(step)}
+  requestAnimationFrame(step);
+}
+function addWater(n){
+  const d=today();water[d]=Math.max(0,(water[d]||0)+n);save.water();renderWater();
+  if(n>0){buzz(8);if(water[d]===settings.waterGoal){buzz([25,40,25,40,60]);toast('عاش! كمّلت هدف المي اليوم 💧')}}
+}
+function openWaterSettings(){
+  openModal(`<h3>⚙️ إعدادات المي</h3>
+  <label class="field"><span>هدفك اليومي (عدد الكاسات)</span><input class="inp" type="number" id="wgoal" value="${settings.waterGoal}" inputmode="numeric"></label>
+  <label class="field"><span>ذكّرني كل (دقيقة)</span>
+    <select class="inp" id="wi">
+      ${[30,45,60,90,120,180].map(m=>`<option value="${m}" ${settings.waterInterval==m?'selected':''}>كل ${m} دقيقة</option>`).join('')}
+    </select></label>
+  <div class="row">
+    <label class="field"><span>يبلش الساعة</span><input class="inp" type="number" id="ws" value="${settings.waterStart}" min="0" max="23"></label>
+    <label class="field"><span>يخلص الساعة</span><input class="inp" type="number" id="we" value="${settings.waterEnd}" min="0" max="23"></label>
+  </div>
+  <button class="btn primary" onclick="saveWater()">حفظ وتفعيل التذكير</button>`);
+}
+async function saveWater(){
+  const goal=parseInt($('#wgoal').value);
+  let ws=parseInt($('#ws').value),we=parseInt($('#we').value);
+  if(isNaN(ws)||ws<0||ws>23)ws=8;
+  if(isNaN(we)||we<0||we>23)we=23;
+  if(ws>=we){toast('ساعة البداية لازم تكون قبل النهاية');return}
+  settings.waterGoal=(isNaN(goal)||goal<1)?8:Math.min(goal,30);
+  settings.waterInterval=+$('#wi').value||120;
+  settings.waterStart=ws;settings.waterEnd=we;
+  save.settings();closeModal();renderWater();
+  const ok=await Notify.perm();await Notify.scheduleWater();
+  toast(ok?'تم! رح توصلك تذكيرات المي':'انحفظ — فعّل الإشعارات لتوصلك');
+}
+
+/* ============ GYM ============ */
+function renderGym(){
+  const w=$('#gymWeek');w.innerHTML='';
+  const now=new Date();const day=now.getDay();
+  for(let i=6;i>=0;i--){
+    const dt=new Date(now);dt.setDate(now.getDate()-i);
+    const k=localISO(dt);const st=gym[k];
+    const cls=st===true?'on':(st===false?'off':'');
+    w.innerHTML+=`<div class="day"><div class="d ${cls}">${st===true?'💪':st===false?'✕':'·'}</div><small>${arDays[dt.getDay()]}</small></div>`;
+  }
+}
+function markGym(went){gym[today()]=went;save.gym();renderGym();toast(went?'يعطيك العافية 💪':'بكرة إن شاء الله')}
+
+/* ============ SLEEP ============ */
+function openSleep(){
+  openModal(`<h3>😴 سجّل نومة</h3>
+  <div class="row">
+    <label class="field"><span>نمت الساعة</span><input class="inp" type="time" id="slFrom" value="23:00"></label>
+    <label class="field"><span>فقت الساعة</span><input class="inp" type="time" id="slTo" value="07:00"></label>
+  </div>
+  <button class="btn primary" onclick="saveSleep()">حفظ</button>`);
+}
+function saveSleep(){
+  const f=$('#slFrom').value,t=$('#slTo').value;if(!f||!t)return;
+  let[fh,fm]=f.split(':').map(Number),[th,tm]=t.split(':').map(Number);
+  let mins=(th*60+tm)-(fh*60+fm);if(mins<=0)mins+=1440;
+  sleep.unshift({id:uid(),date:today(),from:f,to:t,hours:+(mins/60).toFixed(1)});
+  save.sleep();closeModal();renderSleep();renderHealthStats();toast('نمت '+(mins/60).toFixed(1)+' ساعة')
+}
+function renderSleep(){
+  const l=$('#sleepList');const last=sleep.slice(0,4);
+  l.innerHTML=last.length?last.map(s=>`<div class="item"><div class="ic">😴</div>
+    <div class="info"><b>${s.hours} ساعة</b><small>${fmtDate(s.date)} · ${s.from} ← ${s.to}</small></div>
+    <button class="del" onclick="delItem('sleep','${s.id}')">🗑️</button></div>`).join(''):'<div class="empty">لسا ما سجّلت نوم</div>';
+}
+
+/* ============ WEIGHT ============ */
+function openWeight(){
+  openModal(`<h3>⚖️ وزنك اليوم</h3>
+  <label class="field"><span>الوزن (كغ)</span><input class="inp" type="number" id="wkg" inputmode="decimal" value="${profile.weight||''}"></label>
+  <button class="btn primary" onclick="saveWeight()">حفظ</button>`);
+}
+function saveWeight(){
+  const kg=+$('#wkg').value;if(!kg)return;
+  weights=weights.filter(w=>w.date!==today());
+  weights.push({id:uid(),date:today(),kg});weights.sort((a,b)=>a.date<b.date?-1:1);
+  profile.weight=kg;save.weights();save.profile();
+  closeModal();renderWeight();renderHealthStats();fillProfile();toast('انحفظ ⚖️')
+}
+function renderWeight(){
+  const el=$('#weightChart');const data=weights.slice(-8);
+  if(!data.length){el.innerHTML='<div class="empty">سجّل وزنك لتشوف التغيّر</div>';return}
+  const max=Math.max(...data.map(d=>d.kg)),min=Math.min(...data.map(d=>d.kg));const range=max-min||1;
+  el.innerHTML=`<div class="bars">${data.map(d=>{
+    const h=20+((d.kg-min)/range)*80;
+    return `<div class="b g" style="height:${h}%"><span>${d.kg}</span></div>`}).join('')}</div>
+    <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:22px">آخر ${data.length} قياسات</div>`;
+}
+
+/* ============ MEALS ============ */
+function openMeal(){
+  openModal(`<h3>🍽️ سجّل أكلة</h3>
+  <label class="field"><span>شو أكلت؟</span><input class="inp" id="mlName" placeholder="مثلاً: فروج مشوي وسلطة"></label>
+  <label class="field"><span>ملاحظة (اختياري)</span><input class="inp" id="mlNote" placeholder="مثلاً: فطور / خفيف"></label>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+    <button class="chip on" id="mlFit" onclick="this.classList.toggle('on')">👍 مناسبة إلي</button>
+    <small style="color:var(--muted)">دوس إذا الأكلة صحية ومناسبتك</small>
+  </div>
+  <button class="btn primary" onclick="saveMeal()">حفظ</button>`);
+}
+function saveMeal(){
+  const name=$('#mlName').value.trim();if(!name)return;
+  meals.unshift({id:uid(),date:today(),time:new Date().toTimeString().slice(0,5),name,note:$('#mlNote').value.trim(),fit:$('#mlFit').classList.contains('on')});
+  save.meals();closeModal();renderMeals();toast('انحفظت الأكلة 🍽️')
+}
+function renderMeals(){
+  const l=$('#mealList');const t=meals.filter(m=>m.date===today());
+  l.innerHTML=t.length?t.map(m=>`<div class="item"><div class="ic">${m.fit?'🥗':'🍽️'}</div>
+    <div class="info"><b>${esc(m.name)}</b><small>${m.time}${m.note?' · '+esc(m.note):''}${m.fit?' · 👍 مناسبة':''}</small></div>
+    <button class="del" onclick="delItem('meals','${m.id}')">🗑️</button></div>`).join(''):'<div class="empty">ما سجّلت أكل اليوم</div>';
+}
+
+/* ============ MONEY ============ */
+const EXP_CATS=['أكل','مواصلات','فواتير','تسوّق','صحة','ترفيه','بيت','أخرى'];
+const INC_CATS=['راتب','مبيعات','مصروف','هدية','أخرى'];
+const CAT_IC={'أكل':'🍔','مواصلات':'🚗','فواتير':'🧾','تسوّق':'🛍️','صحة':'💊','ترفيه':'🎮','بيت':'🏠','راتب':'💼','مبيعات':'📈','مصروف':'💵','هدية':'🎁','أخرى':'📦'};
+function catIcon(c){return (CAT_IC[c]||(customCats.icons&&customCats.icons[c])||'📦')}
+let txnType='out',txnCat='أكل',txnCur='SYP',editTxnId=null;
+function openTxn(id){
+  const t=id?txns.find(x=>x.id===id):null;editTxnId=t?id:null;
+  txnType=t?t.type:'out';txnCat=t?t.cat:'أكل';txnCur=t?t.currency:'SYP';
+  openModal(`<h3>🧾 ${t?'تعديل حركة':'حركة جديدة'}</h3>
+  <div class="seg ${txnType==='out'?'red':'green'}" id="ttSeg" style="margin-bottom:14px">
+    <button class="${txnType==='out'?'on':''}" onclick="setTType('out')">📤 مصروف</button>
+    <button class="${txnType==='in'?'on':''}" onclick="setTType('in')">📥 دخل</button>
+  </div>
+  <label class="field"><span>المبلغ</span><input class="inp" type="number" id="txAmt" inputmode="decimal" placeholder="0" value="${t?t.amount:''}"></label>
+  <div class="seg" style="margin-bottom:14px">
+    <button class="${txnCur==='SYP'?'on':''}" id="curSYP" onclick="setCur('SYP')">ليرة 🇸🇾</button>
+    <button class="${txnCur==='USD'?'on':''}" id="curUSD" onclick="setCur('USD')">دولار 💵</button>
+  </div>
+  <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">التصنيف</span>
+  <div class="chips" id="catChips"></div>
+  <label class="field" style="margin-top:12px"><span>ملاحظة (اختياري)</span><input class="inp" id="txNote" placeholder="..." value="${t?esc(t.note):''}"></label>
+  <button class="btn primary" onclick="saveTxn()">${t?'حفظ التعديل':'حفظ الحركة'}</button>
+  ${t?`<button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="delItem('txns','${t.id}');closeModal()">🗑️ حذف الحركة</button>`:''}`);
+  renderCatChips();
+}
+function setTType(t){txnType=t;txnCat=effCats(t)[0];
+  const seg=$('#ttSeg');seg.className='seg '+(t==='out'?'red':'green');
+  seg.children[0].classList.toggle('on',t==='out');seg.children[1].classList.toggle('on',t==='in');renderCatChips()}
+function setCur(c){txnCur=c;$('#curSYP').classList.toggle('on',c==='SYP');$('#curUSD').classList.toggle('on',c==='USD')}
+function renderCatChips(){
+  const cats=effCats(txnType);
+  $('#catChips').innerHTML=cats.map((c,i)=>`<button class="chip ${c===txnCat?'on':''}" onclick="pickCat(${i})">${catIcon(c)} ${esc(c)}</button>`).join('')
+    +`<button class="chip" onclick="quickAddCat()">➕ تصنيف</button>`;
+}
+function pickCat(i){const c=effCats(txnType)[i];if(c!==undefined){txnCat=c;renderCatChips()}}
+function cleanName(s){return (s||'').replace(/['"<>\\]/g,'').trim()}
+const CAT_EMOJIS=['🏷️','🍔','🚗','🧾','🛍️','💊','🎮','🏠','💼','📈','💵','🎁','📦','☕','⛽','📱','👕','🏥','🎓','✈️','🎬','🔧','🐱','🎁'];
+let catAddType='out',catEmoji='🏷️';
+function openCatManager(){
+  const list=t=>{const arr=(t==='out'?customCats.exp:customCats.inc)||[];return arr.length?arr.map((c,i)=>`<button class="chip on" onclick="delCat('${t}',${i})">${catIcon(c)} ${esc(c)} ✕</button>`).join(''):'<span style="color:var(--muted);font-size:12px">ما في تصنيفات مخصّصة</span>'};
+  openModal(`<h3>🏷️ تصنيفاتي المخصّصة</h3>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:6px">مصاريف</div><div class="chips" style="margin-bottom:12px">${list('out')}</div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:6px">دخل</div><div class="chips" style="margin-bottom:16px">${list('in')}</div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:8px">دوس على تصنيف لحذفه · أو أضف جديد:</div>
+  <div class="seg" id="catTypeSeg" style="margin-bottom:12px"><button class="${catAddType==='out'?'on':''}" onclick="setCatAddType('out')">مصروف</button><button class="${catAddType==='in'?'on':''}" onclick="setCatAddType('in')">دخل</button></div>
+  <label class="field"><span>اسم التصنيف</span><input class="inp" id="newCatName" placeholder="مثلاً: قهوة"></label>
+  <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px">أيقونة</span>
+  <div class="chips" id="catEmojiPick" style="margin-bottom:14px"></div>
+  <button class="btn primary" onclick="addCat()">إضافة</button>`);
+  renderCatEmojis();
+}
+function renderCatEmojis(){$('#catEmojiPick').innerHTML=CAT_EMOJIS.map(e=>`<button class="chip ${e===catEmoji?'on':''}" onclick="catEmoji='${e}';renderCatEmojis()">${e}</button>`).join('')}
+function setCatAddType(t){catAddType=t;const s=$('#catTypeSeg');s.children[0].classList.toggle('on',t==='out');s.children[1].classList.toggle('on',t==='in')}
+function addCat(){
+  const name=cleanName($('#newCatName').value);if(!name){toast('اكتب اسم');return}
+  const arr=catAddType==='out'?customCats.exp:customCats.inc;
+  if(arr.includes(name)||effCats(catAddType).includes(name)){toast('موجود مسبقاً');return}
+  arr.push(name);customCats.icons[name]=catEmoji;save.customCats();openCatManager();toast('انضاف التصنيف 🏷️')
+}
+function delCat(type,idx){
+  const arr=type==='out'?customCats.exp:customCats.inc;
+  const name=arr[idx];if(name===undefined)return;
+  arr.splice(idx,1);
+  delete customCats.icons[name];save.customCats();openCatManager();toast('انمسح')
+}
+function quickAddCat(){
+  const name=cleanName(prompt('اسم التصنيف الجديد:'));if(!name)return;
+  const arr=txnType==='out'?customCats.exp:customCats.inc;
+  if(!arr.includes(name)&&!effCats(txnType).includes(name)){arr.push(name);customCats.icons[name]='🏷️';save.customCats()}
+  txnCat=name;renderCatChips();
+}
+function saveTxn(){
+  const amt=+$('#txAmt').value;if(!amt||amt<=0){toast('دخّل مبلغ');return}
+  const note=$('#txNote').value.trim();
+  if(editTxnId){
+    const x=txns.find(t=>t.id===editTxnId);
+    if(x){x.type=txnType;x.amount=amt;x.currency=txnCur;x.cat=txnCat;x.note=note}
+  }else{
+    txns.unshift({id:uid(),date:today(),type:txnType,amount:amt,currency:txnCur,cat:txnCat,note});
+  }
+  save.txns();closeModal();renderMoney();
+  let msg=editTxnId?'انحفظ التعديل ✏️':(txnType==='out'?'انسجّل المصروف 📤':'انسجّل الدخل 📥');
+  if(txnType==='out'&&budgets[txnCur]>0){
+    const mk=monthKey();const sp=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out'&&x.currency===txnCur).reduce((s,x)=>s+x.amount,0);
+    if(sp>budgets[txnCur])msg='⚠️ تجاوزت ميزانية الشهر!';
+    else if(sp>=budgets[txnCur]*0.8)msg='⚠️ قرّبت من حد الميزانية';
+  }
+  editTxnId=null;toast(msg);
+}
+/* ============ SAVINGS GOALS ============ */
+let editGoalId=null,goalCur='SYP';
+function openGoals(){
+  const rows=goals.length?goals.map(g=>{
+    const pct=g.target>0?Math.min(g.saved/g.target*100,100):0;
+    const done=g.target>0&&g.saved>=g.target;const lbl=g.currency==='SYP'?'ل.س':'$';
+    return `<div style="background:var(--surface2);border-radius:14px;margin-bottom:10px;padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>${done?'🎉 ':'🎯 '}${esc(g.name)}</b>
+        <button class="del" onclick="delGoal('${g.id}')">🗑️</button></div>
+      <div class="catbar" style="margin:8px 0 8px"><div class="top"><span>${fmt(g.saved)} / ${fmt(g.target)} ${lbl}</span><b>${Math.round(pct)}%</b></div>
+        <div class="track"><div class="fill" style="width:${pct}%;${done?'background:var(--green)':''}"></div></div></div>
+      <div class="row">
+        <button class="btn sm green" style="width:100%" onclick="contributeGoal('${g.id}',1)">+ إيداع</button>
+        <button class="btn sm" style="width:100%" onclick="contributeGoal('${g.id}',-1)">− سحب</button>
+        <button class="btn sm" style="width:100%" onclick="openGoalForm('${g.id}')">تعديل</button>
+      </div></div>`;}).join(''):'<div class="empty">حدد هدف ادخار وتابع تقدّمك إلو</div>';
+  openModal(`<h3>🎯 أهداف الادخار</h3><div style="max-height:52vh;overflow:auto">${rows}</div>
+    <button class="btn primary" style="margin-top:12px" onclick="openGoalForm()">+ هدف جديد</button>`);
+}
+function openGoalForm(id){
+  const g=id?goals.find(x=>x.id===id):null;editGoalId=g?id:null;goalCur=g?g.currency:'SYP';
+  openModal(`<h3>🎯 ${g?'تعديل هدف':'هدف ادخار جديد'}</h3>
+  <label class="field"><span>اسم الهدف</span><input class="inp" id="goalName" placeholder="مثلاً: لابتوب / سفر" value="${g?esc(g.name):''}"></label>
+  <label class="field"><span>المبلغ المطلوب</span><input class="inp" type="number" id="goalTarget" inputmode="decimal" value="${g?g.target:''}"></label>
+  <div class="seg" style="margin-bottom:14px">
+    <button class="${goalCur==='SYP'?'on':''}" id="goalSYP" onclick="setGoalCur('SYP')">ليرة 🇸🇾</button>
+    <button class="${goalCur==='USD'?'on':''}" id="goalUSD" onclick="setGoalCur('USD')">دولار 💵</button></div>
+  <button class="btn primary" onclick="saveGoal()">حفظ</button>`);
+}
+function setGoalCur(c){goalCur=c;$('#goalSYP').classList.toggle('on',c==='SYP');$('#goalUSD').classList.toggle('on',c==='USD')}
+function saveGoal(){
+  const name=$('#goalName').value.trim();const target=+$('#goalTarget').value;
+  if(!name){toast('اكتب اسم الهدف');return}if(!target||target<=0){toast('دخّل المبلغ');return}
+  if(editGoalId){Object.assign(goals.find(x=>x.id===editGoalId),{name,target,currency:goalCur})}
+  else goals.push({id:uid(),name,target,currency:goalCur,saved:0});
+  save.goals();editGoalId=null;openGoals();toast('انحفظ الهدف 🎯')
+}
+function contributeGoal(id,sign){
+  const g=goals.find(x=>x.id===id);
+  openModal(`<h3>${sign>0?'➕ إيداع':'➖ سحب'} — ${esc(g.name)}</h3>
+  <label class="field"><span>المبلغ (${g.currency==='SYP'?'ليرة':'دولار'})</span><input class="inp" type="number" id="contribAmt" inputmode="decimal"></label>
+  <button class="btn primary" onclick="doContribute('${id}',${sign})">تأكيد</button>`);
+}
+function doContribute(id,sign){
+  const g=goals.find(x=>x.id===id);const amt=+$('#contribAmt').value;
+  if(!amt||amt<=0){toast('دخّل مبلغ');return}
+  g.saved=Math.max(0,g.saved+sign*amt);save.goals();
+  const done=g.target>0&&g.saved>=g.target;openGoals();
+  if(done)buzz([25,40,25,40,60]);else buzz(8);
+  toast(done?'مبروك! وصلت لهدفك 🎉':(sign>0?'انضاف للهدف ✅':'انسحب من الهدف'))
+}
+function delGoal(id){goals=goals.filter(x=>x.id!==id);save.goals();openGoals();toast('انمسح')}
+
+/* ============ RECURRING ============ */
+function effCats(type){const base=type==='out'?EXP_CATS:INC_CATS;const cust=(type==='out'?customCats.exp:customCats.inc)||[];return [...base,...cust]}
+let recType='out',recCur='SYP',recCat='أكل',editRecId=null;
+function applyRecurring(){
+  const mk=monthKey(),day=new Date().getDate();let changed=false;
+  recurring.forEach(r=>{
+    if(r.active===false||r.lastApplied===mk)return;
+    if(day>=r.day){
+      txns.unshift({id:uid(),date:`${mk}-${pad(Math.min(r.day,28))}`,type:r.type,amount:r.amount,currency:r.currency,cat:r.cat,note:(r.note?r.note+' ':'')+'(تلقائي)',rec:true});
+      r.lastApplied=mk;changed=true;
+    }
+  });
+  if(changed){save.txns();save.recurring()}
+}
+function openRecurring(){
+  const rows=recurring.length?recurring.map(r=>`<div class="item">
+    <div class="ic" style="${r.active===false?'opacity:.4':''}">${catIcon(r.cat)}</div>
+    <div class="info" onclick="openRecurringForm('${r.id}')" style="cursor:pointer"><b>${r.cat}${r.note?' · '+esc(r.note):''}</b><small>${r.type==='in'?'دخل':'مصروف'} · ${fmt(r.amount)} ${r.currency==='SYP'?'ل.س':'$'} · يوم ${r.day}</small></div>
+    <button class="chip ${r.active!==false?'on':''}" onclick="toggleRecurring('${r.id}')">${r.active!==false?'شغّال':'موقوف'}</button>
+    <button class="del" onclick="delRecurring('${r.id}')">🗑️</button></div>`).join(''):'<div class="empty">ضيف راتب أو إيجار أو اشتراك بيتسجّل كل شهر تلقائياً</div>';
+  openModal(`<h3>🔁 المعاملات المتكررة</h3><div style="max-height:48vh;overflow:auto">${rows}</div>
+    <button class="btn primary" style="margin-top:12px" onclick="openRecurringForm()">+ معاملة متكررة جديدة</button>`);
+}
+function renderRecCats(){const sel=$('#recCatSel');if(!sel)return;sel.innerHTML=effCats(recType).map(c=>`<option value="${esc(c)}" ${c===recCat?'selected':''}>${catIcon(c)} ${esc(c)}</option>`).join('');sel.onchange=()=>recCat=sel.value}
+function setRecType(t){recType=t;recCat=effCats(t)[0];const s=$('#recSeg');s.className='seg '+(t==='out'?'red':'green');s.children[0].classList.toggle('on',t==='out');s.children[1].classList.toggle('on',t==='in');renderRecCats()}
+function setRecCur(c){recCur=c;$('#recSYP').classList.toggle('on',c==='SYP');$('#recUSD').classList.toggle('on',c==='USD')}
+function openRecurringForm(id){
+  const r=id?recurring.find(x=>x.id===id):null;editRecId=r?id:null;
+  recType=r?r.type:'out';recCur=r?r.currency:'SYP';recCat=r?r.cat:'أكل';
+  openModal(`<h3>🔁 ${r?'تعديل متكررة':'معاملة متكررة'}</h3>
+  <div class="seg ${recType==='out'?'red':'green'}" id="recSeg" style="margin-bottom:12px">
+    <button class="${recType==='out'?'on':''}" onclick="setRecType('out')">📤 مصروف</button>
+    <button class="${recType==='in'?'on':''}" onclick="setRecType('in')">📥 دخل</button></div>
+  <label class="field"><span>المبلغ</span><input class="inp" type="number" id="recAmt" inputmode="decimal" value="${r?r.amount:''}"></label>
+  <div class="seg" style="margin-bottom:12px">
+    <button class="${recCur==='SYP'?'on':''}" id="recSYP" onclick="setRecCur('SYP')">ليرة 🇸🇾</button>
+    <button class="${recCur==='USD'?'on':''}" id="recUSD" onclick="setRecCur('USD')">دولار 💵</button></div>
+  <label class="field"><span>التصنيف</span><select class="inp" id="recCatSel"></select></label>
+  <label class="field"><span>يوم الشهر (١-٢٨)</span><input class="inp" type="number" id="recDay" min="1" max="28" value="${r?r.day:1}"></label>
+  <label class="field"><span>ملاحظة (اختياري)</span><input class="inp" id="recNote" value="${r?esc(r.note):''}"></label>
+  <button class="btn primary" onclick="saveRecurring()">حفظ</button>`);
+  renderRecCats();
+}
+function saveRecurring(){
+  const amt=+$('#recAmt').value;if(!amt||amt<=0){toast('دخّل مبلغ');return}
+  recCat=$('#recCatSel').value||recCat;
+  let day=Math.max(1,Math.min(28,+$('#recDay').value||1));
+  const note=$('#recNote').value.trim();
+  if(editRecId){Object.assign(recurring.find(x=>x.id===editRecId),{type:recType,amount:amt,currency:recCur,cat:recCat,day,note})}
+  else recurring.push({id:uid(),type:recType,amount:amt,currency:recCur,cat:recCat,day,note,active:true,lastApplied:''});
+  save.recurring();editRecId=null;applyRecurring();renderMoney();openRecurring();toast('انحفظت 🔁')
+}
+function toggleRecurring(id){const r=recurring.find(x=>x.id===id);r.active=r.active===false;save.recurring();openRecurring()}
+function delRecurring(id){recurring=recurring.filter(x=>x.id!==id);save.recurring();openRecurring();renderMoney();toast('انمسحت')}
+
+/* ============ HISTORY ============ */
+let histType='all';
+function openHistory(){$('#historyView').classList.add('on');const m=$('#histMonth');if(m&&!m.value)m.value=monthKey();renderHistory()}
+function closeHistory(){$('#historyView').classList.remove('on')}
+function setHistType(t){histType=t;const s=$('#histTypeSeg');[...s.children].forEach((b,i)=>b.classList.toggle('on',['all','in','out'][i]===t));renderHistory()}
+function renderHistory(){
+  const q=($('#histSearch').value||'').trim().toLowerCase();
+  const mo=$('#histMonth').value||'';
+  const list=txns.filter(x=>{
+    if(histType!=='all'&&x.type!==histType)return false;
+    if(mo&&monthKey(x.date)!==mo)return false;
+    if(q&&!((x.cat+' '+(x.note||'')).toLowerCase().includes(q)))return false;
+    return true;
+  });
+  const groups={};list.forEach(x=>{(groups[x.date]=groups[x.date]||[]).push(x)});
+  const dates=Object.keys(groups).sort((a,b)=>a<b?1:-1);
+  if(!dates.length){$('#histList').innerHTML='<div class="empty">ما في حركات مطابقة</div>';return}
+  // summary of filtered
+  const totSYP=list.filter(x=>x.currency==='SYP').reduce((s,x)=>s+(x.type==='in'?x.amount:-x.amount),0);
+  $('#histList').innerHTML=`<div class="stat" style="margin:6px 0 10px;text-align:center"><div class="k">صافي المعروض (ليرة)</div><div class="v" style="font-size:18px;color:${totSYP>=0?'var(--green)':'var(--red)'}">${totSYP>=0?'+':''}${fmt(totSYP)} ل.س</div></div>`+
+  dates.map(d=>{
+    const items=groups[d];
+    return `<div class="sec-title" style="margin:14px 4px 6px">${fmtDate(d)}</div>`+
+      items.map(x=>`<div class="item"><div class="ic">${catIcon(x.cat)}</div>
+        <div class="info" onclick="closeHistory();openTxn('${x.id}')" style="cursor:pointer"><b>${x.cat}${x.note?' · '+esc(x.note):''}</b><small>${x.type==='in'?'دخل':'مصروف'} · اضغط للتعديل</small></div>
+        <div class="amt" style="color:${x.type==='in'?'var(--green)':'var(--red)'}">${x.type==='in'?'+':'−'}${fmt(x.amount)} ${x.currency==='SYP'?'ل.س':'$'}</div>
+        <button class="del" onclick="delItem('txns','${x.id}');renderHistory()">🗑️</button></div>`).join('');
+  }).join('');
+}
+
+function renderMoney(){
+  const t=today(),mk=monthKey();
+  const tin=txns.filter(x=>x.date===t&&x.type==='in'),tout=txns.filter(x=>x.date===t&&x.type==='out');
+  const sum=(a,cur)=>a.filter(x=>x.currency===cur).reduce((s,x)=>s+x.amount,0);
+  $('#mIncomeToday').innerHTML=fmt(sum(tin,'SYP'))+' <small style="font-size:11px">ل.س</small>'+(sum(tin,'USD')?' · '+fmt(sum(tin,'USD'))+'$':'');
+  $('#mExpenseToday').innerHTML=fmt(sum(tout,'SYP'))+' <small style="font-size:11px">ل.س</small>'+(sum(tout,'USD')?' · '+fmt(sum(tout,'USD'))+'$':'');
+  const mIn=txns.filter(x=>monthKey(x.date)===mk&&x.type==='in'),mOut=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out');
+  $('#mNetSYP').innerHTML=fmt(sum(mIn,'SYP')-sum(mOut,'SYP'))+' <small style="font-size:12px;color:var(--muted)">ل.س</small>';
+  $('#mNetUSD').innerHTML=fmt(sum(mIn,'USD')-sum(mOut,'USD'))+' <small style="font-size:12px;color:var(--muted)">$</small>';
+  // category breakdown (expenses SYP this month)
+  const cats={};mOut.filter(x=>x.currency==='SYP').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amount);
+  const arr=Object.entries(cats).sort((a,b)=>b[1]-a[1]);const totalC=arr.reduce((s,[,v])=>s+v,0);
+  $('#catBreak').innerHTML=arr.length?arr.map(([c,v])=>`<div class="catbar"><div class="top"><span>${CAT_IC[c]||'📦'} ${c}</span><b>${fmt(v)} ل.س</b></div><div class="track"><div class="fill" style="width:${(v/totalC*100)}%"></div></div></div>`).join(''):'<div class="empty">لسا ما في مصاريف مسجلة</div>';
+  // today list
+  const td=txns.filter(x=>x.date===t);
+  $('#txnList').innerHTML=td.length?td.map(x=>`<div class="item"><div class="ic">${CAT_IC[x.cat]||'📦'}</div>
+    <div class="info" onclick="openTxn('${x.id}')" style="cursor:pointer"><b>${x.cat}${x.note?' · '+esc(x.note):''}</b><small>${x.type==='in'?'دخل':'مصروف'} · اضغط للتعديل</small></div>
+    <div class="amt" style="color:${x.type==='in'?'var(--green)':'var(--red)'}">${x.type==='in'?'+':'−'}${fmt(x.amount)} ${x.currency==='SYP'?'ل.س':'$'}</div>
+    <button class="del" onclick="delItem('txns','${x.id}')">🗑️</button></div>`).join(''):'<div class="empty">ما في حركات اليوم</div>';
+  $('#budgetCard').innerHTML=budgetHTML();
+}
+function budgetHTML(){
+  const mk=monthKey();
+  const spent=cur=>txns.filter(x=>monthKey(x.date)===mk&&x.type==='out'&&x.currency===cur).reduce((s,x)=>s+x.amount,0);
+  const rows=['SYP','USD'].filter(c=>budgets[c]>0).map(c=>{
+    const sp=spent(c),b=budgets[c],pct=Math.min(sp/b*100,100);
+    const col=sp>b?'var(--red)':sp>=b*0.8?'var(--amber)':'var(--green)';
+    const lbl=c==='SYP'?'ل.س':'$';
+    return `<div class="catbar"><div class="top"><span>${c==='SYP'?'ليرة':'دولار'}</span><b style="color:${col}">${fmt(sp)} / ${fmt(b)} ${lbl}</b></div>
+      <div class="track"><div class="fill" style="width:${pct}%;background:${col}"></div></div></div>`;
+  }).join('');
+  const has=budgets.SYP>0||budgets.USD>0;
+  return `<div class="card"><h3><span class="dot" style="background:var(--amber)"></span> ميزانية الشهر 🎯</h3>
+    ${rows||'<div class="empty">حدّد سقف للمصاريف وتابع التزامك فيه</div>'}
+    <button class="btn" style="margin-top:8px" onclick="openBudget()">${has?'عدّل الميزانية':'+ حدّد ميزانية'}</button></div>`;
+}
+function openBudget(){
+  openModal(`<h3>🎯 ميزانية الشهر</h3>
+  <p style="color:var(--muted);font-size:13px;margin:0 0 14px">حدّ أقصى للمصاريف بالشهر. حط 0 إذا ما بدك.</p>
+  <label class="field"><span>الحد بالليرة</span><input class="inp" type="number" id="bgS" value="${budgets.SYP||''}" inputmode="numeric" placeholder="0"></label>
+  <label class="field"><span>الحد بالدولار</span><input class="inp" type="number" id="bgU" value="${budgets.USD||''}" inputmode="numeric" placeholder="0"></label>
+  <button class="btn primary" onclick="saveBudget()">حفظ</button>`);
+}
+function saveBudget(){budgets.SYP=+$('#bgS').value||0;budgets.USD=+$('#bgU').value||0;save.budgets();closeModal();renderMoney();toast('انحفظت الميزانية 🎯')}
+
+/* ============ DELETE ============ */
+function delItem(type,id){
+  if(type==='meals')meals=meals.filter(x=>x.id!==id),save.meals(),renderMeals();
+  if(type==='sleep')sleep=sleep.filter(x=>x.id!==id),save.sleep(),renderSleep(),renderHealthStats();
+  if(type==='txns')txns=txns.filter(x=>x.id!==id),save.txns(),renderMoney();
+  toast('انمسح');
+}
+
+/* ============ ROUTINE (habits + reminders) ============ */
+const HABIT_EMOJIS=['⭐','💧','📖','🏃','💊','🧘','🌅','🍎','🦷','🙏','💻','☀️','🏋️','✍️'];
+let habitEmoji='⭐';
+function renderRoutine(){renderHabits();renderReminders()}
+function renderHabits(){
+  const d=today();const log=habitLog[d]||{};
+  $('#habitList').innerHTML=habits.length?habits.map(h=>{
+    const done=!!log[h.id];
+    return `<div class="item" onclick="toggleHabit('${h.id}')">
+      <div class="ic" style="${done?'background:linear-gradient(135deg,var(--green),#10B981);color:#04231a':''}">${done?'✓':(h.emoji||'⭐')}</div>
+      <div class="info"><b style="${done?'text-decoration:line-through;opacity:.55':''}">${esc(h.name)}</b><small>${h.remind?('⏰ '+pad(h.hour)+':'+pad(h.minute)+' كل يوم'):'كل يوم'}</small></div>
+      <button class="del" onclick="event.stopPropagation();delHabit('${h.id}')">🗑️</button>
+    </div>`;}).join(''):'<div class="empty">ضيف عاداتك اليومية وتابعها كل يوم</div>';
+}
+function toggleHabit(id){
+  const d=today();habitLog[d]=habitLog[d]||{};
+  if(habitLog[d][id])delete habitLog[d][id];else{habitLog[d][id]=true;buzz(12)}
+  save.habitLog();renderHabits();
+}
+function renderHabitEmojis(){
+  $('#hbEmojis').innerHTML=HABIT_EMOJIS.map(e=>`<button class="chip ${e===habitEmoji?'on':''}" onclick="habitEmoji='${e}';renderHabitEmojis()">${e}</button>`).join('');
+}
+function openHabit(){
+  habitEmoji='⭐';
+  openModal(`<h3>✅ عادة جديدة</h3>
+  <label class="field"><span>اسم العادة</span><input class="inp" id="hbName" placeholder="مثلاً: قراءة ١٠ دقايق"></label>
+  <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px">أيقونة</span>
+  <div class="chips" id="hbEmojis" style="margin-bottom:14px"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <b>ذكّرني بوقت محدد</b>
+    <button class="chip" id="hbRemind" onclick="this.classList.toggle('on');document.getElementById('hbTimeWrap').style.display=this.classList.contains('on')?'block':'none'">مطفّي</button>
+  </div>
+  <label class="field" id="hbTimeWrap" style="display:none"><span>الوقت</span><input class="inp" type="time" id="hbTime" value="08:00"></label>
+  <button class="btn primary" onclick="saveHabit()">حفظ</button>`);
+  renderHabitEmojis();
+}
+async function saveHabit(){
+  const name=$('#hbName').value.trim();if(!name){toast('اكتب اسم العادة');return}
+  const remind=$('#hbRemind').classList.contains('on');let hour=null,minute=null;
+  if(remind){[hour,minute]=$('#hbTime').value.split(':').map(Number)}
+  habits.push({id:uid(),name,emoji:habitEmoji,remind,hour,minute});
+  save.habits();closeModal();renderHabits();
+  if(remind){await Notify.perm()}await Notify.scheduleReminders();
+  toast('انضافت العادة ✅');
+}
+function delHabit(id){
+  habits=habits.filter(x=>x.id!==id);
+  Object.keys(habitLog).forEach(d=>{if(habitLog[d]&&habitLog[d][id]){delete habitLog[d][id];if(!Object.keys(habitLog[d]).length)delete habitLog[d]}});
+  save.habits();save.habitLog();renderHabits();Notify.scheduleReminders();toast('انمسحت')
+}
+
+let remDays=[];
+function renderReminders(){
+  $('#reminderList').innerHTML=reminders.length?reminders.map(r=>{
+    const dayLbl=(r.days&&r.days.length&&r.days.length<7)?r.days.map(d=>arDays[d]).join('، '):'كل يوم';
+    return `<div class="item">
+      <div class="ic" style="${r.enabled?'':'opacity:.4'}">⏰</div>
+      <div class="info"><b>${esc(r.title)}</b><small>${pad(r.hour)}:${pad(r.minute)} · ${dayLbl}</small></div>
+      <button class="chip ${r.enabled?'on':''}" onclick="toggleReminder('${r.id}')">${r.enabled?'مفعّل':'مطفّي'}</button>
+      <button class="del" onclick="delReminder('${r.id}')">🗑️</button>
+    </div>`;}).join(''):'<div class="empty">ضيف تذكير — دوا، موعد، أي شي مهم</div>';
+}
+function renderRemDays(){
+  $('#rmDays').innerHTML=arDays.map((d,i)=>`<button class="chip ${remDays.includes(i)?'on':''}" onclick="toggleRemDay(${i})">${d}</button>`).join('');
+}
+function toggleRemDay(i){remDays=remDays.includes(i)?remDays.filter(x=>x!==i):[...remDays,i];renderRemDays()}
+function openReminder(){
+  remDays=[0,1,2,3,4,5,6];
+  openModal(`<h3>⏰ تذكير جديد</h3>
+  <label class="field"><span>شو التذكير؟</span><input class="inp" id="rmTitle" placeholder="مثلاً: خود الدوا"></label>
+  <label class="field"><span>الوقت</span><input class="inp" type="time" id="rmTime" value="09:00"></label>
+  <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px">الأيام</span>
+  <div class="chips" id="rmDays" style="margin-bottom:14px"></div>
+  <button class="btn primary" onclick="saveReminder()">حفظ وتفعيل</button>`);
+  renderRemDays();
+}
+async function saveReminder(){
+  const title=$('#rmTitle').value.trim();if(!title){toast('اكتب التذكير');return}
+  if(!remDays.length){toast('اختار يوم على الأقل');return}
+  const [hour,minute]=$('#rmTime').value.split(':').map(Number);
+  reminders.push({id:uid(),title,hour,minute,days:[...remDays].sort((a,b)=>a-b),enabled:true});
+  save.reminders();closeModal();renderReminders();
+  await Notify.perm();await Notify.scheduleReminders();
+  toast('انضاف التذكير ⏰');
+}
+function toggleReminder(id){const r=reminders.find(x=>x.id===id);r.enabled=!r.enabled;save.reminders();renderReminders();Notify.scheduleReminders()}
+function delReminder(id){reminders=reminders.filter(x=>x.id!==id);save.reminders();renderReminders();Notify.scheduleReminders();toast('انمسح')}
+
+/* ============ NOTES ============ */
+const NOTE_COLORS={blue:'#2E8BFF',green:'#34D399',amber:'#FBBF24',red:'#F87171',purple:'#A78BFA'};
+let noteColor='green',editNoteId=null,notePinned=false;
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderNotes(){
+  const el=$('#notesGrid');
+  const qEl=$('#noteSearch');const q=(qEl&&qEl.value?qEl.value:'').trim().toLowerCase();
+  let list=notes;
+  if(q)list=notes.filter(n=>((n.title||'')+' '+(n.text||'')).toLowerCase().includes(q));
+  const sorted=[...list].sort((a,b)=>(b.pinned-a.pinned)||(a.id<b.id?1:-1));
+  el.innerHTML=sorted.length?sorted.map(n=>{
+    const c=NOTE_COLORS[n.color]||NOTE_COLORS.blue;
+    return `<div class="note" style="border-top-color:${c}" onclick="openNote('${n.id}')">
+      ${n.pinned?'<span class="pin">📌</span>':''}
+      ${n.title?`<b>${esc(n.title)}</b>`:''}
+      <p>${esc(n.text)}</p>
+      <div class="meta"><span>${fmtDate(n.date)}</span><button class="del" onclick="event.stopPropagation();delNote('${n.id}')">🗑️</button></div>
+    </div>`;}).join(''):`<div class="empty" style="column-span:all">${q?'ما في نتيجة للبحث':'ما في ملاحظات — دوس + وابدأ'}</div>`;
+}
+function renderNoteColors(){
+  $('#ntColors').innerHTML=Object.entries(NOTE_COLORS).map(([k,c])=>
+    `<button class="chip ${k===noteColor?'on':''}" style="${k===noteColor?'border-color:'+c:''}" onclick="noteColor='${k}';renderNoteColors()">
+      <span style="display:inline-block;width:13px;height:13px;border-radius:50%;background:${c};vertical-align:-2px"></span></button>`).join('');
+}
+function openNote(id){
+  const n=id?notes.find(x=>x.id===id):null;
+  editNoteId=n?id:null;noteColor=n?n.color:'green';notePinned=n?!!n.pinned:false;
+  openModal(`<h3>📝 ${n?'تعديل ملاحظة':'ملاحظة جديدة'}</h3>
+  <label class="field"><span>العنوان (اختياري)</span><input class="inp" id="ntTitle" value="${n?esc(n.title):''}" placeholder="مثلاً: أفكار للتطبيق"></label>
+  <label class="field"><span>النص</span><textarea class="inp" id="ntText" rows="5" placeholder="اكتب هون...">${n?esc(n.text):''}</textarea></label>
+  <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px">اللون</span>
+  <div class="chips" id="ntColors" style="margin-bottom:14px"></div>
+  <div class="row">
+    <button class="btn" id="pinBtn" onclick="togglePin()">${notePinned?'📌 مثبّتة':'📌 ثبّت'}</button>
+    <button class="btn primary" onclick="saveNote()">حفظ</button>
+  </div>
+  ${n?`<button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="delNote('${n.id}')">🗑️ حذف الملاحظة</button>`:''}`);
+  renderNoteColors();
+}
+function togglePin(){notePinned=!notePinned;$('#pinBtn').innerHTML=notePinned?'📌 مثبّتة':'📌 ثبّت'}
+function saveNote(){
+  const title=$('#ntTitle').value.trim(),text=$('#ntText').value.trim();
+  if(!title&&!text){toast('اكتب شي أول');return}
+  if(editNoteId){const n=notes.find(x=>x.id===editNoteId);n.title=title;n.text=text;n.color=noteColor;n.pinned=notePinned}
+  else notes.unshift({id:uid(),title,text,color:noteColor,pinned:notePinned,date:today()});
+  save.notes();closeModal();renderNotes();toast('انحفظت 📝')
+}
+function delNote(id){notes=notes.filter(x=>x.id!==id);save.notes();closeModal();renderNotes();toast('انمسحت')}
+
+/* ============ REPORTS ============ */
+let reportMode='daily';
+function switchReport(m){reportMode=m;['daily','monthly','charts'].forEach(k=>$('#r'+k[0].toUpperCase()+k.slice(1)).classList.toggle('on',k===m));renderReport()}
+function renderReport(){reportMode==='daily'?dailyReport():reportMode==='monthly'?monthlyReport():chartsReport()}
+function lastNDays(n){const arr=[],d=new Date();for(let i=n-1;i>=0;i--){const dd=new Date(d);dd.setDate(d.getDate()-i);arr.push(localISO(dd))}return arr}
+function barChart(title,data,unit,opts){
+  opts=opts||{};
+  if(!data.length||data.every(d=>!d.value))return `<div class="card"><h3><span class="dot"></span> ${title}</h3><div class="empty">لسا ما في بيانات كفاية</div></div>`;
+  const vals=data.map(d=>d.value),max=Math.max(...vals,1),min=opts.fromMin?Math.min(...vals):0,range=(max-min)||1;
+  return `<div class="card"><h3><span class="dot" ${opts.color==='g'?'style="background:var(--green)"':''}></span> ${title}</h3>
+   <div class="bars">${data.map(d=>{const hp=opts.fromMin?15+(d.value-min)/range*85:Math.max(4,d.value/max*100);
+     return `<div class="b ${opts.color==='g'?'g':''}" style="height:${hp}%"><span>${d.label}</span></div>`}).join('')}</div>
+   <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:22px">${unit||''}</div></div>`;
+}
+function chartsReport(){
+  const water14=lastNDays(14).map(iso=>({label:String(+iso.slice(8,10)),value:water[iso]||0}));
+  const sleep10=sleep.slice(0,10).reverse().map(s=>({label:String(+s.date.slice(8,10)),value:s.hours}));
+  const weight10=weights.slice(-10).map(w=>({label:String(+w.date.slice(8,10)),value:w.kg}));
+  const now=new Date();const months=[];
+  for(let i=5;i>=0;i--){const dt=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({mk:dt.getFullYear()+'-'+pad(dt.getMonth()+1),label:String(dt.getMonth()+1)})}
+  const exp6=months.map(m=>({label:m.label,value:txns.filter(x=>monthKey(x.date)===m.mk&&x.type==='out'&&x.currency==='SYP').reduce((s,x)=>s+x.amount,0)}));
+  $('#reportBody').innerHTML=
+    barChart('💧 المي — آخر ١٤ يوم',water14,'عدد الكاسات لكل يوم')+
+    barChart('😴 النوم — آخر ١٠ ليالي',sleep10,'ساعات النوم',{color:'g'})+
+    barChart('⚖️ الوزن — آخر ١٠ قياسات',weight10,'كغ',{color:'g',fromMin:true})+
+    barChart('💸 المصاريف — آخر ٦ شهور',exp6,'بالليرة · رقم = رقم الشهر');
+}
+function dailyReport(){
+  const t=today();
+  const w=water[t]||0,wg=settings.waterGoal;
+  const ml=meals.filter(m=>m.date===t),fit=ml.filter(m=>m.fit).length;
+  const g=gym[t];const sl=sleep.find(s=>s.date===t);const wt=weights.find(x=>x.date===t);
+  const sum=(ty,cur)=>txns.filter(x=>x.date===t&&x.type===ty&&x.currency===cur).reduce((s,x)=>s+x.amount,0);
+  $('#reportBody').innerHTML=`
+  <div class="card"><h3><span class="dot"></span> صحتك اليوم</h3>
+    <div class="item"><div class="ic">💧</div><div class="info"><b>المي</b><small>${w} من ${wg} كاسة</small></div><div class="amt">${Math.round(w/wg*100)}%</div></div>
+    <div class="item"><div class="ic">🍽️</div><div class="info"><b>الأكل</b><small>${ml.length} أكلة · ${fit} مناسبة</small></div></div>
+    <div class="item"><div class="ic">🏋️</div><div class="info"><b>الجيم</b><small>${g===true?'رحت 💪':g===false?'ما رحت':'ما سجّلت'}</small></div></div>
+    <div class="item"><div class="ic">😴</div><div class="info"><b>النوم</b><small>${sl?sl.hours+' ساعة':'ما سجّلت'}</small></div></div>
+    <div class="item"><div class="ic">⚖️</div><div class="info"><b>الوزن</b><small>${wt?wt.kg+' كغ':'ما سجّلت'}</small></div></div>
+    ${habits.length?(()=>{const done=habits.filter(h=>(habitLog[t]||{})[h.id]).length;return `<div class="item"><div class="ic">✅</div><div class="info"><b>الروتين</b><small>${done} من ${habits.length} عادة</small></div><div class="amt">${Math.round(done/habits.length*100)}%</div></div>`})():''}
+  </div>
+  <div class="card"><h3><span class="dot" style="background:var(--green)"></span> جيبتك اليوم</h3>
+    <div class="grid2">
+      <div class="stat"><div class="k">دخل</div><div class="v" style="color:var(--green);font-size:18px">${fmt(sum('in','SYP'))} ل.س${sum('in','USD')?'<br>'+fmt(sum('in','USD'))+'$':''}</div></div>
+      <div class="stat"><div class="k">مصروف</div><div class="v" style="color:var(--red);font-size:18px">${fmt(sum('out','SYP'))} ل.س${sum('out','USD')?'<br>'+fmt(sum('out','USD'))+'$':''}</div></div>
+    </div>
+  </div>`;
+}
+function monthlyReport(){
+  const mk=monthKey();
+  const days=Object.keys(water).filter(d=>monthKey(d)===mk);
+  const avgWater=days.length?(days.reduce((s,d)=>s+water[d],0)/days.length).toFixed(1):0;
+  const gymDays=Object.keys(gym).filter(d=>monthKey(d)===mk&&gym[d]===true).length;
+  const mSleep=sleep.filter(s=>monthKey(s.date)===mk);
+  const avgSleep=mSleep.length?(mSleep.reduce((s,x)=>s+x.hours,0)/mSleep.length).toFixed(1):0;
+  const mWeights=weights.filter(w=>monthKey(w.date)===mk);
+  const wChange=mWeights.length>1?(mWeights[mWeights.length-1].kg-mWeights[0].kg).toFixed(1):null;
+  const mIn=txns.filter(x=>monthKey(x.date)===mk&&x.type==='in'),mOut=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out');
+  const sum=(a,cur)=>a.filter(x=>x.currency===cur).reduce((s,x)=>s+x.amount,0);
+  const cats={};mOut.filter(x=>x.currency==='SYP').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amount);
+  const topCat=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
+  const netSYP=sum(mIn,'SYP')-sum(mOut,'SYP'),netUSD=sum(mIn,'USD')-sum(mOut,'USD');
+  $('#reportBody').innerHTML=`
+  <div class="card"><h3><span class="dot"></span> صحتك هالشهر</h3>
+    <div class="item"><div class="ic">💧</div><div class="info"><b>متوسط المي</b><small>${avgWater} كاسة/يوم</small></div></div>
+    <div class="item"><div class="ic">🏋️</div><div class="info"><b>أيام الجيم</b><small>${gymDays} يوم هالشهر</small></div></div>
+    <div class="item"><div class="ic">😴</div><div class="info"><b>متوسط النوم</b><small>${avgSleep} ساعة/ليلة</small></div></div>
+    <div class="item"><div class="ic">⚖️</div><div class="info"><b>تغيّر الوزن</b><small>${wChange!==null?(wChange>0?'+':'')+wChange+' كغ':'ما في قياسات كفاية'}</small></div>${wChange!==null?`<div class="amt" style="color:${wChange<0?'var(--green)':'var(--amber)'}">${wChange<0?'📉':'📈'}</div>`:''}</div>
+  </div>
+  <div class="card"><h3><span class="dot" style="background:var(--green)"></span> جيبتك هالشهر</h3>
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="stat"><div class="k">📥 مجموع الدخل</div><div class="v" style="color:var(--green);font-size:17px">${fmt(sum(mIn,'SYP'))} ل.س${sum(mIn,'USD')?'<br>'+fmt(sum(mIn,'USD'))+'$':''}</div></div>
+      <div class="stat"><div class="k">📤 مجموع المصروف</div><div class="v" style="color:var(--red);font-size:17px">${fmt(sum(mOut,'SYP'))} ل.س${sum(mOut,'USD')?'<br>'+fmt(sum(mOut,'USD'))+'$':''}</div></div>
+    </div>
+    <div class="stat" style="text-align:center"><div class="k">💰 الصافي (ربح / خسارة)</div>
+      <div class="v" style="color:${netSYP>=0?'var(--green)':'var(--red)'};font-size:20px">${netSYP>=0?'+':''}${fmt(netSYP)} ل.س ${netUSD?' · '+(netUSD>=0?'+':'')+fmt(netUSD)+'$':''}</div></div>
+    ${topCat?`<div style="margin-top:12px;padding:12px;background:var(--surface2);border-radius:14px;font-size:14px">🔥 أكتر شي صرفت عليه: <b>${topCat[0]}</b> — ${fmt(topCat[1])} ل.س</div>`:''}
+  </div>`;
+}
+
+/* ============ HEALTH STATS ============ */
+function renderHealthStats(){
+  const sl=sleep[0];$('#stSleep').innerHTML=sl?sl.hours+' <small>ساعة</small>':'—';
+  const wt=weights[weights.length-1];$('#stWeight').innerHTML=wt?wt.kg+' <small>كغ</small>':'—';
+}
+function renderHealth(){renderStreaks();renderWater();renderGym();renderSleep();renderWeight();renderMeals();renderHealthStats();renderBMI()}
+function bmiInfo(){
+  const h=+profile.height,w=+profile.weight;
+  if(!h||!w)return null;
+  const bmi=w/Math.pow(h/100,2);
+  let cat,col;
+  if(bmi<18.5){cat='نحافة';col='var(--amber)'}
+  else if(bmi<25){cat='وزن طبيعي';col='var(--green)'}
+  else if(bmi<30){cat='زيادة وزن';col='var(--amber)'}
+  else{cat='سمنة';col='var(--red)'}
+  return {bmi:bmi.toFixed(1),cat,col};
+}
+function renderBMI(){
+  const el=$('#bmiCard');const info=bmiInfo();
+  if(!info){el.innerHTML=`<h3><span class="dot"></span> مؤشر الكتلة (BMI)</h3><div class="empty">حط طولك ووزنك بالإعدادات ليطلعلك</div>`;return}
+  const tw=+profile.targetWeight;let goal='';
+  if(tw){const diff=+(profile.weight-tw).toFixed(1);
+    goal=`<div style="margin-top:12px;padding:11px;background:var(--surface2);border-radius:12px;font-size:13px">🎯 هدفك: <b>${tw} كغ</b> · ${diff>0?'باقي '+diff+' كغ':diff<0?'تحت الهدف بـ '+Math.abs(diff)+' كغ':'وصلت للهدف! 🎉'}</div>`}
+  el.innerHTML=`<h3><span class="dot"></span> مؤشر الكتلة (BMI)</h3>
+    <div style="display:flex;align-items:center;gap:16px">
+      <div style="font-size:34px;font-weight:800;color:${info.col};line-height:1">${info.bmi}</div>
+      <div><b style="color:${info.col};font-size:16px">${info.cat}</b>
+        <div style="color:var(--muted);font-size:12px;margin-top:2px">وزنك ${profile.weight} كغ · طولك ${profile.height} سم</div></div>
+    </div>${goal}`;
+}
+function calcStreak(pred){
+  const d=new Date();
+  if(!pred(localISO(d)))d.setDate(d.getDate()-1);
+  let c=0,guard=0;
+  while(pred(localISO(d))&&guard<3660){c++;d.setDate(d.getDate()-1);guard++}
+  return c;
+}
+function renderStreaks(){
+  const w=calcStreak(d=>(water[d]||0)>=settings.waterGoal);
+  const g=calcStreak(d=>gym[d]===true);
+  const r=habits.length?calcStreak(d=>habits.every(h=>(habitLog[d]||{})[h.id])):0;
+  $('#streakCard').innerHTML=`<h3><span class="dot" style="background:var(--amber)"></span> سلاسل الالتزام 🔥</h3>
+    <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div class="stat" style="text-align:center;padding:12px 6px"><div class="v" style="font-size:22px">${w?'🔥':'·'} ${w}</div><div class="k">مي</div></div>
+      <div class="stat" style="text-align:center;padding:12px 6px"><div class="v" style="font-size:22px">${g?'🔥':'·'} ${g}</div><div class="k">جيم</div></div>
+      <div class="stat" style="text-align:center;padding:12px 6px"><div class="v" style="font-size:22px">${r?'🔥':'·'} ${r}</div><div class="k">روتين</div></div>
+    </div>
+    <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:10px">أيام متتالية — خلّي الشعلة شغّالة 💪</div>`;
+}
+
+/* ============ PROFILE ============ */
+function fillProfile(){
+  $('#pName').value=profile.name||'';$('#pHeight').value=profile.height||'';
+  $('#pAge').value=profile.age||'';$('#pWeight').value=profile.weight||'';
+  const tg=$('#pTarget');if(tg)tg.value=profile.targetWeight||'';
+  const img=src=>`<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
+  const av=profile.photo?img(profile.photo):img('logo.png');
+  $('#profAvatar').innerHTML=av;$('#topAvatar').innerHTML=av;
+  $('#topName').textContent=profile.name?'أهلاً '+profile.name:'أهلاً فيك';
+}
+function saveProfile(){
+  profile.name=$('#pName').value.trim();profile.height=$('#pHeight').value;
+  profile.age=$('#pAge').value;profile.weight=+$('#pWeight').value||profile.weight;
+  profile.targetWeight=+$('#pTarget').value||'';
+  save.profile();fillProfile();renderBMI();toast('انحفظ ملفّك ✅')
+}
+$('#photoInp').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=400;const scale=Math.min(1,max/Math.max(img.width,img.height));
+      const cw=Math.round(img.width*scale),ch=Math.round(img.height*scale);
+      const c=document.createElement('canvas');c.width=cw;c.height=ch;
+      c.getContext('2d').drawImage(img,0,0,cw,ch);
+      try{profile.photo=c.toDataURL('image/jpeg',0.85)}catch(err){profile.photo=r.result}
+      save.profile();fillProfile();toast('انحفظت الصورة 📷');
+    };
+    img.onerror=()=>{profile.photo=r.result;save.profile();fillProfile()};
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+});
+
+/* ============ THEME ============ */
+function setTheme(t){
+  settings.theme=t;save.settings();
+  document.body.classList.add('theming');setTimeout(()=>document.body.classList.remove('theming'),480);
+  document.documentElement.setAttribute('data-theme',t);
+  $('#themeBtn').textContent=t==='dark'?'🌙':'☀️';
+  $('#thDark').classList.toggle('on',t==='dark');$('#thLight').classList.toggle('on',t==='light');
+  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#05160C':'#EDF4E2';
+  const SB=capPlug('StatusBar');
+  if(SB){try{
+    if(SB.setBackgroundColor)SB.setBackgroundColor({color:t==='dark'?'#05160C':'#EDF4E2'});
+    if(SB.setStyle)SB.setStyle({style:t==='dark'?'DARK':'LIGHT'});
+  }catch(e){}}
+}
+$('#themeBtn').onclick=()=>setTheme(settings.theme==='dark'?'light':'dark');
+
+/* ============ SECURITY ============ */
+function toggleLock(){
+  if(settings.lock){settings.lock=false;settings.pin='';save.settings();updateSecUI();toast('انطفى القفل');return}
+  openModal(`<h3>🔒 حدّد رمز (4 أرقام)</h3>
+  <label class="field"><span>الرمز</span><input class="inp" type="password" id="newPin" inputmode="numeric" maxlength="4" placeholder="••••"></label>
+  <button class="btn primary" onclick="setPin()">تفعيل القفل</button>`);
+}
+function setPin(){
+  const p=$('#newPin').value;if(!/^\d{4}$/.test(p)){toast('لازم 4 أرقام');return}
+  settings.lock=true;settings.pin=p;save.settings();closeModal();updateSecUI();toast('انفعّل القفل 🔒')
+}
+async function toggleBio(){
+  if(settings.bio){settings.bio=false;save.settings();updateSecUI();toast('انطفت البصمة');return}
+  if(!settings.lock){toast('فعّل القفل الأول');return}
+  const b=capPlug('NativeBiometric');
+  if(!b){toast('البصمة مو متوفرة بهالنسخة');return}
+  try{const r=await b.isAvailable();if(!r||!r.isAvailable){toast('جهازك ما بيدعم البصمة');return}}
+  catch(e){toast('جهازك ما بيدعم البصمة');return}
+  settings.bio=true;save.settings();updateSecUI();toast('انفعّلت البصمة 👆');
+}
+function updateSecUI(){
+  const l=$('#lockToggle'),b=$('#bioToggle');
+  l.textContent=settings.lock?'مفعّل':'مطفّي';l.classList.toggle('on',settings.lock);
+  b.textContent=settings.bio?'مفعّل':'مطفّي';b.classList.toggle('on',settings.bio);
+  const hp=$('#hapticToggle');if(hp){hp.textContent=settings.haptics!==false?'مفعّل':'مطفّي';hp.classList.toggle('on',settings.haptics!==false)}
+}
+function toggleHaptics(){settings.haptics=settings.haptics===false;save.settings();updateSecUI();if(settings.haptics!==false)buzz(15)}
+/* Lock screen logic */
+let pinBuf='';
+function showLock(){$('#lock').classList.add('on');pinBuf='';drawPin();if(settings.bio)tryBio()}
+function drawPin(){document.querySelectorAll('.pin-dots i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
+document.querySelectorAll('.pad button[data-k]').forEach(btn=>btn.onclick=()=>{
+  const k=btn.dataset.k;
+  if(k==='del')pinBuf=pinBuf.slice(0,-1);
+  else if(pinBuf.length<4)pinBuf+=k;
+  drawPin();
+  if(pinBuf.length===4){
+    if(pinBuf===settings.pin){$('#lock').classList.remove('on')}
+    else{toast('رمز غلط');pinBuf='';setTimeout(drawPin,200)}
+  }
+});
+async function tryBio(){
+  const b=capPlug('NativeBiometric');
+  if(!b||!b.verifyIdentity)return;
+  try{await b.verifyIdentity({reason:'افتح G LIFE',title:'G LIFE',subtitle:'أكّد هويتك'});$('#lock').classList.remove('on')}catch(e){}
+}
+$('#bioBtn').onclick=tryBio;
+
+/* ============ DATA ============ */
+function testNotif(){Notify.perm().then(ok=>{if(ok)Notify.fire('G LIFE 🔔','التذكيرات شغّالة تمام!');else toast('فعّل الإشعارات من إعدادات الجهاز')})}
+async function exportData(){
+  const data={profile,settings,water,meals,gym,sleep,weights,txns,notes,habits,habitLog,reminders,budgets,recurring,customCats,goals,exported:new Date().toISOString()};
+  const json=JSON.stringify(data,null,2);
+  const fname='glife-backup-'+today()+'.json';
+  const C=window.Capacitor;
+  const FS=capPlug('Filesystem'),SH=capPlug('Share');
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&FS){
+    try{
+      await FS.writeFile({path:fname,data:json,directory:'CACHE',encoding:'utf8'});
+      const uri=await FS.getUri({path:fname,directory:'CACHE'});
+      if(SH&&SH.share){
+        try{await SH.share({title:fname,files:[uri.uri]})}
+        catch(e){if(!/cancel/i.test(e&&e.message||''))await SH.share({title:fname,url:uri.uri})}
+        toast('اختار وين تحفظ النسخة 📤');
+      }else{
+        await FS.writeFile({path:fname,data:json,directory:'DOCUMENTS',encoding:'utf8'});
+        toast('انحفظت بمجلد المستندات 📤');
+      }
+      return;
+    }catch(e){}
+  }
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();
+  toast('انزّلت النسخة الاحتياطية');
+}
+async function resetAll(){
+  if(!confirm('متأكد؟ رح تنمسح كل البيانات ولا في رجعة'))return;
+  ALL_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  const p=capPlug('Preferences');
+  if(p&&p.remove){try{await Promise.all(ALL_KEYS.map(k=>p.remove({key:k})))}catch(e){}}
+  location.reload();
+}
+document.getElementById('importInp').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);
+    if(!confirm('رح يستبدل بياناتك الحالية بالنسخة الاحتياطية. متأكد؟')){e.target.value='';return}
+    ALL_KEYS.forEach(k=>{if(d[k]!==undefined)Store.set(k,d[k])});
+    setTimeout(()=>location.reload(),400); // give the native mirror a moment to flush
+
+  }catch(err){toast('الملف مو صحيح ❌')}};
+  r.readAsText(f);
+});
+
+/* ============ INIT ============ */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.btn,nav.tabs button,.chip,.pad button,.icon-btn,.seg button,.item .del,.day .d,.note'))buzz(5)},true);
+/* Android hardware back button: close overlays first, then go home, then minimize */
+(function(){
+  const A=capPlug('App');
+  if(!A||!A.addListener)return;
+  A.addListener('backButton',()=>{
+    if($('#lock').classList.contains('on')){if(A.minimizeApp)A.minimizeApp();return}
+    if($('#modal').classList.contains('on')){closeModal();return}
+    if($('#historyView').classList.contains('on')){closeHistory();return}
+    const active=document.querySelector('.screen.active');
+    if(active&&active.id!=='s-health'){go('health');return}
+    if(A.minimizeApp)A.minimizeApp();else if(A.exitApp)A.exitApp();
+  });
+})();
+function init(){
+  restoreFromPrefs(); // async: reloads once if localStorage was wiped but native mirror has data
+  setTheme(settings.theme||'dark');
+  try{$('#topDate').textContent=fmtFull(new Date())}catch(e){}
+  applyRecurring();
+  fillProfile();updateSecUI();renderHealth();
+  if(settings.lock&&settings.pin)showLock();
+  Notify.scheduleWater();Notify.scheduleReminders();
+  setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('hide');setTimeout(()=>{s.style.display='none'},550)}},950);
+}
+init();
+</script>
+</body>
+</html>
