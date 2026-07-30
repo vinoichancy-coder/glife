@@ -554,6 +554,7 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
         <button class="btn" onclick="exportData()"><i data-ico="upload"></i> تصدير نسخة احتياطية</button>
         <label class="btn" style="margin-top:10px;display:flex;cursor:pointer"><i data-ico="download"></i> استرجاع نسخة احتياطية
           <input type="file" accept="application/json,.json" id="importInp" hidden></label>
+        <div id="autoBackupInfo" style="color:var(--muted);font-size:12px;margin-top:12px;line-height:1.7"></div>
         <button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="resetAll()"><i data-ico="trash"></i> مسح كل البيانات</button>
       </div>
       <div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 24px">
@@ -1271,7 +1272,10 @@ let histType='all';
 function openHistory(){$('#historyView').classList.add('on');const m=$('#histMonth');if(m&&!m.value)m.value=monthKey();renderHistory()}
 function closeHistory(){$('#historyView').classList.remove('on')}
 function setHistType(t){histType=t;const s=$('#histTypeSeg');[...s.children].forEach((b,i)=>b.classList.toggle('on',['all','in','out'][i]===t));renderHistory()}
-function renderHistory(){
+const HIST_PAGE=150;let histLimit=HIST_PAGE;
+function loadMoreHistory(){histLimit+=HIST_PAGE;renderHistory(true)}
+function renderHistory(keepLimit){
+  if(!keepLimit)histLimit=HIST_PAGE;
   const q=($('#histSearch').value||'').trim().toLowerCase();
   const mo=$('#histMonth').value||'';
   const list=txns.filter(x=>{
@@ -1280,20 +1284,27 @@ function renderHistory(){
     if(q&&!((x.cat+' '+(x.note||'')).toLowerCase().includes(q)))return false;
     return true;
   });
-  const groups={};list.forEach(x=>{(groups[x.date]=groups[x.date]||[]).push(x)});
-  const dates=Object.keys(groups).sort((a,b)=>a<b?1:-1);
-  if(!dates.length){$('#histList').innerHTML='<div class="empty">ما في حركات مطابقة</div>';return}
-  // summary of filtered
+  if(!list.length){$('#histList').innerHTML='<div class="empty">ما في حركات مطابقة</div>';return}
+  // الصافي محسوب من كل النتائج (مو بس المعروض)
   const totSYP=list.filter(x=>x.currency==='SYP').reduce((s,x)=>s+(x.type==='in'?x.amount:-x.amount),0);
-  $('#histList').innerHTML=`<div class="stat" style="margin:6px 0 10px;text-align:center"><div class="k">صافي المعروض (ليرة)</div><div class="v" style="font-size:18px;color:${totSYP>=0?'var(--green)':'var(--red)'}">${totSYP>=0?'+':''}${fmt(totSYP)} ل.س</div></div>`+
-  dates.map(d=>{
+  const totUSD=list.filter(x=>x.currency==='USD').reduce((s,x)=>s+(x.type==='in'?x.amount:-x.amount),0);
+  const shown=list.slice(0,histLimit);       // مرتبة أصلاً بالأحدث (txns.unshift)
+  const groups={};shown.forEach(x=>{(groups[x.date]=groups[x.date]||[]).push(x)});
+  const dates=Object.keys(groups).sort((a,b)=>a<b?1:-1);
+  let html=`<div class="stat" style="margin:6px 0 10px;text-align:center"><div class="k" style="justify-content:center">صافي كل النتائج (${list.length} حركة)</div>
+    <div class="v" style="font-size:18px;color:${totSYP>=0?'var(--green)':'var(--red)'}">${totSYP>=0?'+':''}${fmt(totSYP)} ل.س${totUSD?' · '+(totUSD>=0?'+':'')+fmt(totUSD)+'$':''}</div></div>`;
+  html+=dates.map(d=>{
     const items=groups[d];
     return `<div class="sec-title" style="margin:14px 4px 6px">${fmtDate(d)}</div>`+
       items.map(x=>`<div class="item"><div class="ic">${catIcon(x.cat)}</div>
-        <div class="info" onclick="closeHistory();openTxn('${x.id}')" style="cursor:pointer"><b>${x.cat}${x.note?' · '+esc(x.note):''}</b><small>${x.type==='in'?'دخل':'مصروف'} · اضغط للتعديل</small></div>
+        <div class="info" onclick="closeHistory();openTxn('${x.id}')" style="cursor:pointer"><b>${esc(x.cat)}${x.note?' · '+esc(x.note):''}</b><small>${x.type==='in'?'دخل':'مصروف'} · اضغط للتعديل</small></div>
         <div class="amt" style="color:${x.type==='in'?'var(--green)':'var(--red)'}">${x.type==='in'?'+':'−'}${fmt(x.amount)} ${x.currency==='SYP'?'ل.س':'$'}</div>
-        <button class="del" onclick="delItem('txns','${x.id}');renderHistory()">${ic('trash')}</button></div>`).join('');
+        <button class="del" onclick="delItem('txns','${x.id}');renderHistory(true)">${ic('trash')}</button></div>`).join('');
   }).join('');
+  if(list.length>histLimit){
+    html+=`<button class="btn" style="margin:14px 0 8px" onclick="loadMoreHistory()">${ic('history')} حمّل أكتر (${list.length-histLimit} باقية)</button>`;
+  }
+  $('#histList').innerHTML=html;
 }
 
 /* ============ FX RATE (sp.today auto-fetch + manual, offline-safe) ============ */
@@ -1646,6 +1657,21 @@ function monthStatement(){
   L.push('الصافي: '+(nS>=0?'+':'')+fmt(nS)+' ل.س'+(nU?' · '+(nU>=0?'+':'')+fmt(nU)+'$':''));
   if(fx.rate>0)L.push('الرصيد الكلي (سعر '+fmt(fx.rate)+'): '+fmt(Math.round(nS+nU*fx.rate))+' ل.س');
   if(top.length){L.push('');L.push('أعلى المصاريف:');top.forEach(([c,v],i)=>L.push((i+1)+'. '+c+': '+fmt(v)+' ل.س'))}
+  // رأس المال
+  const ct=capTotals();
+  if(ct.syp||ct.usd){
+    L.push('');L.push('رأس المال: '+fmt(ct.syp)+' ل.س'+(ct.usd?' + '+fmt(ct.usd)+'$':''));
+    if(fx.rate>0)L.push('  الكلي محوّل: ≈ '+fmt(Math.round(ct.syp+ct.usd*fx.rate))+' ل.س');
+  }
+  // الديون المفتوحة
+  const open=debts.filter(d=>!d.settled);
+  if(open.length){
+    const by=(dir,cur)=>open.filter(d=>d.dir===dir&&d.currency===cur).reduce((s,d)=>s+d.amount,0);
+    const pair=dir=>{const p=[];if(by(dir,'SYP'))p.push(fmt(by(dir,'SYP'))+' ل.س');if(by(dir,'USD'))p.push(fmt(by(dir,'USD'))+'$');return p.join(' + ')||'0'};
+    L.push('');L.push('الديون:');
+    L.push('  إلك: '+pair('lent'));
+    L.push('  عليك: '+pair('borrowed'));
+  }
   L.push('');L.push('عدد الحركات: '+(mIn.length+mOut.length));
   L.push('— من تطبيق G LIFE');
   return L.join('\n');
@@ -1840,11 +1866,15 @@ function chartsReport(){
   const now=new Date();const months=[];
   for(let i=5;i>=0;i--){const dt=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({mk:dt.getFullYear()+'-'+pad(dt.getMonth()+1),label:String(dt.getMonth()+1)})}
   const exp6=months.map(m=>({label:m.label,value:txns.filter(x=>monthKey(x.date)===m.mk&&x.type==='out'&&x.currency==='SYP').reduce((s,x)=>s+x.amount,0)}));
+  // رأس المال — آخر لقطات (بالليرة، أو الكلي محوّل إذا في سعر صرف)
+  const capDays=Object.keys(capital.hist).sort().slice(-12);
+  const cap12=capDays.map(d=>{const h=capital.hist[d];const v=fx.rate>0?Math.round(h.syp+(h.usd||0)*fx.rate):h.syp;return {label:String(+d.slice(8,10)),value:v}});
   $('#reportBody').innerHTML=
     barChart(ic('droplet')+' المي — آخر ١٤ يوم',water14,'عدد الكاسات لكل يوم')+
     barChart(ic('bed')+' النوم — آخر ١٠ ليالي',sleep10,'ساعات النوم',{color:'g'})+
     barChart(ic('weight')+' الوزن — آخر ١٠ قياسات',weight10,'كغ',{color:'g',fromMin:true})+
-    barChart(ic('banknote')+' المصاريف — آخر ٦ شهور',exp6,'بالليرة · رقم = رقم الشهر');
+    barChart(ic('banknote')+' المصاريف — آخر ٦ شهور',exp6,'بالليرة · رقم = رقم الشهر')+
+    barChart(ic('briefcase')+' رأس المال — آخر التسجيلات',cap12,(fx.rate>0?'الكلي محوّل عالليرة':'بالليرة')+' · رقم = يوم الشهر',{color:'g',fromMin:true});
 }
 function dailyReport(){
   const t=today();
@@ -2159,6 +2189,15 @@ function updateSecUI(){
     ['soft','mid','strong'].forEach((k,i)=>seg.children[i].classList.toggle('on',k===v));
     $('#hapStrRow').style.opacity=settings.haptics!==false?'':'.4';
   }
+  const ab=$('#autoBackupInfo');
+  if(ab){
+    const C=window.Capacitor,native=!!(C&&C.isNativePlatform&&C.isNativePlatform());
+    ab.innerHTML=native
+      ? (settings.lastAutoBackup
+          ? `${ic('database')} نسخة تلقائية أسبوعية بمجلد المستندات (glife-autobackup.json) — آخرها ${fmtDate(settings.lastAutoBackup)}`
+          : `${ic('database')} التطبيق بياخد نسخة تلقائية أسبوعياً بمجلد المستندات`)
+      : '';
+  }
 }
 function toggleHaptics(){settings.haptics=settings.haptics===false;save.settings();updateSecUI();if(settings.haptics!==false)buzz(15)}
 function setHapticStrength(v){settings.hapticStrength=v;save.settings();updateSecUI();buzz(12)}
@@ -2208,9 +2247,24 @@ function openSoundInfo(){
   </div>
   <p style="color:var(--muted);font-size:12px;margin:12px 0 0">ملاحظة: الفئة بتظهر بالإعدادات بعد ما يوصلك أول إشعار من التطبيق.</p>`);
 }
-async function exportData(){
+function backupJSON(){
   const data={profile,settings,water,meals,gym,sleep,weights,txns,notes,habits,habitLog,reminders,budgets,recurring,customCats,goals,fx,debts,catBudgets,meds,tips,capital,exported:new Date().toISOString()};
-  const json=JSON.stringify(data,null,2);
+  return JSON.stringify(data,null,2);
+}
+/* نسخة احتياطية تلقائية أسبوعية — بتنكتب بصمت بمجلد المستندات، ملف واحد بيتحدّث */
+async function autoBackup(){
+  const C=window.Capacitor;
+  if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+  const FS=capPlug('Filesystem');if(!FS||!FS.writeFile)return;
+  const last=settings.lastAutoBackup||'';
+  if(last){const diff=(Date.parse(today())-Date.parse(last))/86400000;if(diff<7)return}
+  try{
+    await FS.writeFile({path:'glife-autobackup.json',data:backupJSON(),directory:'DOCUMENTS',encoding:'utf8'});
+    settings.lastAutoBackup=today();save.settings();
+  }catch(e){}
+}
+async function exportData(){
+  const json=backupJSON();
   const fname='glife-backup-'+today()+'.json';
   const C=window.Capacitor;
   const FS=capPlug('Filesystem'),SH=capPlug('Share');
@@ -2335,6 +2389,7 @@ function init(){
   // صلاحيات أول تشغيل: إذا مقفول، بتنطلب بعد فتح القفل (unlockApp)؛ إذا مفتوح، بعد ما تبين الواجهة
   if(!locked)setTimeout(afterUnlock,1200);
   if(fx.auto)setTimeout(()=>fetchFxOnline(true),1500); // تحديث صامت لسعر الصرف
+  setTimeout(autoBackup,3000); // نسخة احتياطية أسبوعية صامتة
 }
 init();
 </script>
