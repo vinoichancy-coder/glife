@@ -221,6 +221,14 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
 .sheet h3{margin:0 0 16px;font-size:17px}
 .sheet .handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 16px}
 
+/* Confirm dialog — sits above the sheet modal, centered */
+.confirm-ov{position:fixed;inset:0;background:rgba(4,7,14,.72);display:none;align-items:center;justify-content:center;z-index:80;padding:26px}
+.confirm-ov.on{display:flex;animation:fade .18s ease}
+.confirm-card{width:100%;max-width:340px;background:var(--bg2);border:1px solid var(--border);border-radius:22px;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:up .22s ease}
+.confirm-ic{width:52px;height:52px;border-radius:16px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:rgba(248,113,113,.14);color:var(--red)}
+.confirm-ic .ico{width:26px;height:26px}
+.confirm-msg{font-size:15px;font-weight:600;line-height:1.6}
+
 /* Lock screen */
 #lock{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,var(--bg),var(--bg2));
   display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px}
@@ -532,7 +540,8 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
       <div class="card">
         <button class="btn" onclick="openWaterSettings()"><i data-ico="droplet"></i> عدّل مواعيد تذكير المي</button>
         <button class="btn" style="margin-top:10px" onclick="openSoundInfo()"><i data-ico="bell"></i> نغمة الإشعارات</button>
-        <button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="testNotif()"><i data-ico="zap"></i> جرّب إشعار الآن</button>
+        <button class="btn" style="margin-top:10px" onclick="ensureExactAlarm(true)"><i data-ico="zap"></i> دقة التذكيرات (منبهات دقيقة)</button>
+        <button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="testNotif()"><i data-ico="bell"></i> جرّب إشعار الآن</button>
       </div>
 
       <div class="sec-title"><i data-ico="tag"></i> التصنيفات</div>
@@ -563,6 +572,18 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
     <button data-tab="notes" onclick="go('notes')"><span class="ti"><i data-ico="pen"></i></span>ملاحظات</button>
     <button data-tab="reports" onclick="go('reports')"><span class="ti"><i data-ico="chart"></i></span>تقارير</button>
   </nav>
+</div>
+
+<!-- CONFIRM (top layer, doesn't destroy the modal underneath) -->
+<div class="confirm-ov" id="confirmOv" onclick="if(event.target===this)closeConfirm()">
+  <div class="confirm-card">
+    <div class="confirm-ic" id="confirmIc"></div>
+    <div id="confirmMsg" class="confirm-msg"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" onclick="closeConfirm()">تراجع</button>
+      <button class="btn red" id="confirmYes">احذف</button>
+    </div>
+  </div>
 </div>
 
 <!-- MODAL -->
@@ -873,6 +894,15 @@ function go(tab){
 /* ============ MODAL ============ */
 function openModal(html){const b=$('#modalBody');b.oninput=null;b.innerHTML=html;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
+/* confirm overlay — layers on top, keeps the modal underneath intact */
+function askConfirm(msg,onYes,yesLabel){
+  $('#confirmIc').innerHTML=ic('trash');
+  $('#confirmMsg').textContent=msg;
+  const y=$('#confirmYes');y.textContent=yesLabel||'احذف';
+  y.onclick=()=>{closeConfirm();buzz(12);onYes()};
+  $('#confirmOv').classList.add('on');
+}
+function closeConfirm(){$('#confirmOv').classList.remove('on')}
 
 /* ============ WATER ============ */
 function renderWater(){
@@ -1179,7 +1209,7 @@ function doContribute(id,sign){
   if(done)buzz([25,40,25,40,60]);else buzz(8);
   toast(done?'مبروك! وصلت لهدفك':(sign>0?'انضاف للهدف':'انسحب من الهدف'))
 }
-function delGoal(id){goals=goals.filter(x=>x.id!==id);save.goals();openGoals();toast('انمسح')}
+function delGoal(id){const g=goals.find(x=>x.id===id);askConfirm('تمسح هدف "'+(g?g.name:'')+'"؟',()=>{goals=goals.filter(x=>x.id!==id);save.goals();openGoals();toast('انمسح')})}
 
 /* ============ RECURRING ============ */
 function effCats(type){const base=type==='out'?EXP_CATS:INC_CATS;const cust=(type==='out'?customCats.exp:customCats.inc)||[];return [...base,...cust]}
@@ -1234,7 +1264,7 @@ function saveRecurring(){
   save.recurring();editRecId=null;applyRecurring();renderMoney();openRecurring();toast('انحفظت المعاملة')
 }
 function toggleRecurring(id){const r=recurring.find(x=>x.id===id);r.active=r.active===false;save.recurring();openRecurring()}
-function delRecurring(id){recurring=recurring.filter(x=>x.id!==id);save.recurring();openRecurring();renderMoney();toast('انمسحت')}
+function delRecurring(id){askConfirm('تمسح هالمعاملة المتكررة؟',()=>{recurring=recurring.filter(x=>x.id!==id);save.recurring();openRecurring();renderMoney();toast('انمسحت')})}
 
 /* ============ HISTORY ============ */
 let histType='all';
@@ -1337,8 +1367,12 @@ function renderInsight(){
   const day=now.getDate();
   const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
   const mOut=txns.filter(x=>monthKey(x.date)===mk&&x.type==='out');
+  const usdOut=mOut.filter(x=>x.currency==='USD').reduce((a,x)=>a+x.amount,0);
   const spent=effSpent(mOut);
   if(!spent){el.style.display='none';el.innerHTML='';return}
+  const usdHint=(fx.rate<=0&&usdOut>0)?`<div class="item"><div class="ic" style="color:var(--amber)">${ic('exchange')}</div>
+      <div class="info"><b style="color:var(--amber)">في ${fmt(usdOut)}$ مصاريف مو داخلة بالحساب</b><small>حدّد سعر الصرف ليندمج الدولار مع الليرة</small></div>
+      <button class="chip" onclick="openFx()">حدّد</button></div>`:'';
   const avg=spent/day,forecast=avg*dim;
   const lm=new Date(now.getFullYear(),now.getMonth()-1,1);
   const lmk=lm.getFullYear()+'-'+pad(lm.getMonth()+1);
@@ -1356,7 +1390,7 @@ function renderInsight(){
   el.innerHTML=`<h3>${ic('activity')} نبض جيبتك</h3>
     <div class="item"><div class="ic">${ic('banknote')}</div><div class="info"><b>${fmt(Math.round(avg))} ل.س / يوم</b><small>متوسط صرفك اليومي هالشهر${fx.rate>0?' (الدولار محسوب بسعر الصرف)':''}</small></div></div>
     <div class="item"><div class="ic">${ic('chart')}</div><div class="info"><b>≈ ${fmt(Math.round(forecast))} ل.س</b><small>توقع مصروف الشهر كامل عالوتيرة الحالية</small></div></div>
-    ${cmp}`;
+    ${cmp}${usdHint}`;
 }
 
 function renderMoney(){
@@ -1594,7 +1628,7 @@ function saveDebt(){
   else debts.unshift({id:uid(),person,amount:amt,currency:debtCur,dir:debtDir,note,date:today(),settled:false});
   save.debts();editDebtId=null;openDebts();toast('انحفظ الدين')}
 function settleDebt(id){const d=debts.find(x=>x.id===id);d.settled=true;save.debts();buzz(12);openDebts();toast('تم التسديد — مبروك')}
-function delDebt(id){debts=debts.filter(x=>x.id!==id);save.debts();openDebts();toast('انمسح')}
+function delDebt(id){const d=debts.find(x=>x.id===id);askConfirm('تمسح دين "'+(d?d.person:'')+'"؟',()=>{debts=debts.filter(x=>x.id!==id);save.debts();openDebts();toast('انمسح')})}
 
 /* ============ MONTH STATEMENT (copy / share) ============ */
 function monthStatement(){
@@ -1691,9 +1725,12 @@ async function saveHabit(){
   toast('انضافت العادة');
 }
 function delHabit(id){
-  habits=habits.filter(x=>x.id!==id);
-  Object.keys(habitLog).forEach(d=>{if(habitLog[d]&&habitLog[d][id]){delete habitLog[d][id];if(!Object.keys(habitLog[d]).length)delete habitLog[d]}});
-  save.habits();save.habitLog();renderHabits();Notify.scheduleReminders();toast('انمسحت')
+  const h=habits.find(x=>x.id===id);
+  askConfirm('تمسح عادة "'+(h?h.name:'')+'"؟',()=>{
+    habits=habits.filter(x=>x.id!==id);
+    Object.keys(habitLog).forEach(d=>{if(habitLog[d]&&habitLog[d][id]){delete habitLog[d][id];if(!Object.keys(habitLog[d]).length)delete habitLog[d]}});
+    save.habits();save.habitLog();renderHabits();Notify.scheduleReminders();toast('انمسحت')
+  });
 }
 
 let remDays=[];
@@ -1731,7 +1768,7 @@ async function saveReminder(){
   toast('انضاف التذكير');
 }
 function toggleReminder(id){const r=reminders.find(x=>x.id===id);r.enabled=!r.enabled;save.reminders();renderReminders();Notify.scheduleReminders()}
-function delReminder(id){reminders=reminders.filter(x=>x.id!==id);save.reminders();renderReminders();Notify.scheduleReminders();toast('انمسح')}
+function delReminder(id){const r=reminders.find(x=>x.id===id);askConfirm('تمسح تذكير "'+(r?r.title:'')+'"؟',()=>{reminders=reminders.filter(x=>x.id!==id);save.reminders();renderReminders();Notify.scheduleReminders();toast('انمسح')})}
 
 /* ============ NOTES ============ */
 const NOTE_COLORS={blue:'#2E8BFF',green:'#34D399',amber:'#FBBF24',red:'#F87171',purple:'#A78BFA'};
@@ -1780,7 +1817,7 @@ function saveNote(){
   else notes.unshift({id:uid(),title,text,color:noteColor,pinned:notePinned,date:today()});
   save.notes();closeModal();renderNotes();toast('انحفظت الملاحظة')
 }
-function delNote(id){notes=notes.filter(x=>x.id!==id);save.notes();closeModal();renderNotes();toast('انمسحت')}
+function delNote(id){askConfirm('تمسح هالملاحظة؟',()=>{notes=notes.filter(x=>x.id!==id);save.notes();closeModal();renderNotes();toast('انمسحت')})}
 
 /* ============ REPORTS ============ */
 let reportMode='daily';
@@ -1923,7 +1960,7 @@ async function saveMed(){
   toast('انحفظ الدوا وتفعّل تذكيره');
 }
 function toggleMed(id){const m=meds.find(x=>x.id===id);m.enabled=m.enabled===false;save.meds();renderMeds();Notify.scheduleMedsTips()}
-function delMed(id){meds=meds.filter(x=>x.id!==id);save.meds();renderMeds();Notify.scheduleMedsTips();toast('انمسح')}
+function delMed(id){const m=meds.find(x=>x.id===id);askConfirm('تمسح دوا "'+(m?m.name:'')+'" وتذكيراته؟',()=>{meds=meds.filter(x=>x.id!==id);save.meds();renderMeds();Notify.scheduleMedsTips();toast('انمسح')})}
 
 /* ============ DAILY TIPS (rotating at midnight, multiple times/day) ============ */
 function tipIdxForOffset(off){
@@ -2130,10 +2167,11 @@ let pinBuf='';
 function showLock(fromInit){
   $('#lock').classList.add('on');pinBuf='';drawPin();
   if(settings.bio){
-    // عند فتح التطبيق: خلّي السبلاش يخلص وتبين شاشة الرمز بالشعار، وبعدين اطلب البصمة
-    if(fromInit)setTimeout(tryBio,1650);else tryBio();
+    // عند الفتح: نستنى بس تبين شاشة الرمز بالشعار (لمحة)، وبعدين نطلب البصمة فوراً
+    if(fromInit)setTimeout(tryBio,700);else tryBio();
   }
 }
+function unlockApp(){$('#lock').classList.remove('on');afterUnlock()}
 function drawPin(){document.querySelectorAll('.pin-dots i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length))}
 document.querySelectorAll('.pad button[data-k]').forEach(btn=>btn.onclick=()=>{
   const k=btn.dataset.k;
@@ -2141,7 +2179,7 @@ document.querySelectorAll('.pad button[data-k]').forEach(btn=>btn.onclick=()=>{
   else if(pinBuf.length<4)pinBuf+=k;
   drawPin();
   if(pinBuf.length===4){
-    if(pinBuf===settings.pin){buzz([25,40,25]);$('#lock').classList.remove('on')}
+    if(pinBuf===settings.pin){buzz([25,40,25]);unlockApp()}
     else{buzz(30);toast('رمز غلط');pinBuf='';setTimeout(drawPin,200)}
   }
 });
@@ -2151,7 +2189,7 @@ async function tryBio(){
   buzz(10);
   try{
     await b.verifyIdentity({reason:'افتح G LIFE',title:'G LIFE',subtitle:'أكّد هويتك'});
-    buzz([25,40,25]);$('#lock').classList.remove('on');
+    buzz([25,40,25]);unlockApp();
   }catch(e){buzz(30)}
 }
 $('#bioBtn').onclick=tryBio;
@@ -2222,6 +2260,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.bt
   if(!A||!A.addListener)return;
   A.addListener('backButton',()=>{
     if($('#lock').classList.contains('on')){if(A.minimizeApp)A.minimizeApp();return}
+    if($('#confirmOv').classList.contains('on')){closeConfirm();return}
     if($('#modal').classList.contains('on')){closeModal();return}
     if($('#historyView').classList.contains('on')){closeHistory();return}
     const active=document.querySelector('.screen.active');
@@ -2229,14 +2268,47 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.bt
     if(A.minimizeApp)A.minimizeApp();else if(A.exitApp)A.exitApp();
   });
 })();
-async function askNotifOnce(){
-  if(settings.notifAsked)return;
+/* First-run native setup — يشتغل مرة وحدة بعد فتح القفل، والنوافذ بالتسلسل (مو فوق بعض) */
+let _afterUnlockDone=false;
+function afterUnlock(){
+  if(_afterUnlockDone)return;_afterUnlockDone=true;
   const C=window.Capacitor;
   if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+  setTimeout(runFirstRunSetup,450);
+}
+async function runFirstRunSetup(){
+  await askNotifOnce();          // 1) صلاحية الإشعارات (حوار النظام) — بننتظرها تخلص
+  await ensureExactAlarm(false); // 2) بعدها بس، إرشاد التذكيرات الدقيقة (مرة وحدة)
+}
+async function askNotifOnce(){
+  if(settings.notifAsked)return settings.notifGranted;
   settings.notifAsked=true;save.settings();
   const ok=await Notify.perm(); // native permission dialog (Android 13+)
-  if(ok){Notify.scheduleWater();Notify.scheduleReminders()}
+  settings.notifGranted=ok;save.settings();
+  if(ok){Notify.scheduleWater();Notify.scheduleReminders();Notify.scheduleMedsTips()}
   else toast('فعّل الإشعارات من إعدادات الجهاز ليوصلك التذكير');
+  return ok;
+}
+async function ensureExactAlarm(force){
+  const c=capPlug('LocalNotifications');
+  if(!c||!c.checkExactNotificationSetting){if(force)toast('غير متاح بهالنسخة');return}
+  let granted=false;
+  try{const s=await c.checkExactNotificationSetting();granted=s&&s.exact_alarm==='granted'}catch(e){}
+  if(granted){if(force)toast('التذكيرات الدقيقة مفعّلة ✓');return}
+  if(!force){
+    if(settings.exactAsked)return;      // لا نلحّ — مرة وحدة أول تشغيل
+    if(!settings.notifGranted)return;    // ما في فايدة إذا الإشعارات مرفوضة
+    settings.exactAsked=true;save.settings();
+  }
+  openModal(`<h3>${ic('bell')} خلي التذكيرات توصل بوقتها بالضبط</h3>
+  <p style="color:var(--muted);font-size:13.5px;line-height:2;margin:0 0 14px">
+  أندرويد أحياناً بيأخّر إشعارات التطبيقات دقايق لتوفير البطارية. عشان تذكيرات الدوا والمي توصلك <b>بالثانية المضبوطة</b>، فعّل "المنبهات والتذكيرات" لـ G LIFE.</p>
+  <button class="btn primary" onclick="openExactSetting()">${ic('settings')} افتح الإعداد وفعّله</button>
+  <button class="btn ghost" style="margin-top:10px" onclick="closeModal()">بعدين</button>`);
+}
+async function openExactSetting(){
+  const c=capPlug('LocalNotifications');closeModal();
+  if(c&&c.changeExactNotificationSetting){try{await c.changeExactNotificationSetting()}catch(e){}}
 }
 function init(){
   hydrateIcons(); // swap <i data-ico> placeholders in static HTML for inline SVGs
@@ -2247,7 +2319,8 @@ function init(){
   const ct=capTotals();
   if((ct.syp||ct.usd)&&!capital.hist[today()]){snapshotCapital();save.capital()} // لقطة يومية لتتبع رأس المال
   fillProfile();updateSecUI();renderHealth();
-  if(settings.lock&&settings.pin)showLock(true);
+  const locked=!!(settings.lock&&settings.pin);
+  if(locked)showLock(true);
   Notify.ensureChannel().then(()=>{Notify.scheduleWater();Notify.scheduleReminders();Notify.scheduleMedsTips()});
   const isNative=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
   if(isNative){
@@ -2259,7 +2332,8 @@ function init(){
   }else{
     setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('hide');setTimeout(()=>{s.style.display='none'},550)}},950);
   }
-  setTimeout(askNotifOnce,2200);           // بعد ما تبين الواجهة
+  // صلاحيات أول تشغيل: إذا مقفول، بتنطلب بعد فتح القفل (unlockApp)؛ إذا مفتوح، بعد ما تبين الواجهة
+  if(!locked)setTimeout(afterUnlock,1200);
   if(fx.auto)setTimeout(()=>fetchFxOnline(true),1500); // تحديث صامت لسعر الصرف
 }
 init();
