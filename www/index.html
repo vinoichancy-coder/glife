@@ -327,10 +327,7 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
           </div>
           <div class="water-actions">
             <button class="btn primary" onclick="addWater(1)"><i data-ico="plus"></i> كاسة مي</button>
-            <div class="row">
-              <button class="btn sm" onclick="addWater(-1)"><i data-ico="minus"></i></button>
-              <button class="btn sm" onclick="openWaterSettings()"><i data-ico="settings"></i> الإعدادات</button>
-            </div>
+            <button class="btn sm" onclick="openWaterSettings()"><i data-ico="settings"></i> الإعدادات</button>
           </div>
         </div>
       </div>
@@ -367,10 +364,16 @@ nav.tabs button.on .ti{transform:translateY(-2px);filter:drop-shadow(0 4px 10px 
       <div class="sec-title"><i data-ico="sparkles"></i> نصائحي اليومية</div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <div><b>إشعار يومي بنصيحة</b><div style="color:var(--muted);font-size:12px">كل يوم نصيحة من عندك بالدور</div></div>
+          <div><b>إشعارات النصائح</b><div style="color:var(--muted);font-size:12px">النصيحة بتتبدل كل يوم الساعة 12 بالليل</div></div>
           <button class="chip" id="tipsToggle" onclick="toggleTips()">مطفّي</button>
         </div>
-        <label class="field"><span>وقت الإشعار</span><input class="inp" type="time" id="tipsTime" onchange="setTipsTime()"></label>
+        <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:8px">أوقات الإشعارات — بكل وقت بتوصلك نصيحة اليوم</span>
+        <div class="chips" id="tipTimes" style="margin-bottom:10px"></div>
+        <div class="row" style="margin-bottom:14px">
+          <input class="inp" type="time" id="tipNewTime" value="20:00">
+          <button class="btn sm" style="width:100%" onclick="addTipTime()"><i data-ico="plus"></i> أضف وقت</button>
+        </div>
+        <div id="todayTip"></div>
         <button class="btn primary" onclick="openTip()"><i data-ico="plus"></i> نصيحة جديدة</button>
         <div id="tipList" style="margin-top:12px"></div>
       </div>
@@ -680,6 +683,10 @@ const monthKey=(d=today())=>d.slice(0,7);
 const uid=()=>Date.now()+''+Math.floor(Math.random()*999);
 const fmt=n=>Number(n||0).toLocaleString('en-US');
 const pad=n=>String(n).padStart(2,'0');
+/* 12-hour display everywhere (storage stays 24h) */
+function fmt12(h,m){const ap=h<12?'ص':'م';let hh=h%12;if(hh===0)hh=12;return hh+':'+pad(m||0)+' '+ap}
+function fmt12s(str){if(!str)return '';const p=String(str).split(':').map(Number);return fmt12(p[0]||0,p[1]||0)}
+const toMin=s=>{const p=String(s||'').split(':').map(Number);return (p[0]||0)*60+(p[1]||0)};
 const arDays=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900)}
 function buzz(p){
@@ -728,6 +735,10 @@ let debts=Store.get('debts',[]);
 let catBudgets=Store.get('catBudgets',{});
 let meds=Store.get('meds',[]);
 let tips=Store.get('tips',{list:[],hour:20,minute:0,enabled:false});
+/* migrations from older versions */
+if(!settings.wStart)settings.wStart=pad(settings.waterStart!=null?settings.waterStart:8)+':00';
+if(!settings.wEnd)settings.wEnd=pad(settings.waterEnd!=null?settings.waterEnd:23)+':00';
+if(!tips.times)tips.times=[{hour:(tips.hour!=null?tips.hour:20),minute:(tips.minute||0)}];
 
 const save={meds:()=>Store.set('meds',meds),tips:()=>Store.set('tips',tips),fx:()=>Store.set('fx',fx),debts:()=>Store.set('debts',debts),catBudgets:()=>Store.set('catBudgets',catBudgets),goals:()=>Store.set('goals',goals),recurring:()=>Store.set('recurring',recurring),customCats:()=>Store.set('customCats',customCats),budgets:()=>Store.set('budgets',budgets),notes:()=>Store.set('notes',notes),habits:()=>Store.set('habits',habits),habitLog:()=>Store.set('habitLog',habitLog),reminders:()=>Store.set('reminders',reminders),profile:()=>Store.set('profile',profile),settings:()=>Store.set('settings',settings),
 water:()=>Store.set('water',water),meals:()=>Store.set('meals',meals),gym:()=>Store.set('gym',gym),
@@ -750,9 +761,9 @@ const Notify={
     const c=this.cap();if(!c)return;
     try{
       await c.cancel({notifications:Array.from({length:48},(_,i)=>({id:1000+i}))});
-      const {waterInterval,waterStart,waterEnd}=settings;
+      const ws=toMin(settings.wStart||'08:00'),we=toMin(settings.wEnd||'23:00');
       const list=[];let id=1000,slot=0;
-      for(let m=waterStart*60;m<=waterEnd*60&&slot<48;m+=waterInterval){
+      for(let m=ws;m<=we&&slot<48;m+=(settings.waterInterval||120)){
         const h=Math.floor(m/60),mm=m%60;
         list.push({id:id++,title:'وقت المي',body:'خود كاسة مي هلق — جسمك بيشكرك',schedule:{on:{hour:h,minute:mm},repeats:true,allowWhileIdle:true}});
         slot++;
@@ -777,7 +788,7 @@ const Notify={
   async scheduleMedsTips(){
     const c=this.cap();if(!c)return;
     try{
-      const ids=[];for(let i=4000;i<4200;i++)ids.push({id:i});for(let i=5000;i<5100;i++)ids.push({id:i});
+      const ids=[];for(let i=4000;i<4200;i++)ids.push({id:i});for(let i=5000;i<5300;i++)ids.push({id:i});
       await c.cancel({notifications:ids});
       const list=[];
       meds.slice(0,50).forEach((m,mi)=>{
@@ -788,13 +799,16 @@ const Notify={
             schedule:{on:{hour:t.hour,minute:t.minute},repeats:true,allowWhileIdle:true}});
         });
       });
-      if(tips.enabled&&tips.list.length){
+      if(tips.enabled&&tips.list.length&&tips.times&&tips.times.length){
         const now=new Date();
         for(let d=0;d<30;d++){
-          const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,tips.hour,tips.minute,0);
-          if(dt<=now)continue;
-          const tip=tips.list[Math.floor(dt.getTime()/86400000)%tips.list.length];
-          list.push({id:5000+d,title:'نصيحة اليوم',body:tip.text,schedule:{at:dt,allowWhileIdle:true}});
+          const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d);
+          const tip=tips.list[Math.floor(day.getTime()/86400000)%tips.list.length];
+          tips.times.slice(0,10).forEach((t,ti)=>{
+            const dt=new Date(day.getFullYear(),day.getMonth(),day.getDate(),t.hour,t.minute,0);
+            if(dt<=now)return;
+            list.push({id:5000+d*10+ti,title:'نصيحة اليوم',body:tip.text,schedule:{at:dt,allowWhileIdle:true}});
+          });
         }
       }
       if(list.length)await c.schedule({notifications:list});
@@ -839,30 +853,46 @@ function animNum(el,to,suffix){
 }
 function addWater(n){
   const d=today();water[d]=Math.max(0,(water[d]||0)+n);save.water();renderWater();
-  if(n>0){buzz(8);if(water[d]===settings.waterGoal){buzz([25,40,25,40,60]);toast('عاش! كمّلت هدف المي اليوم')}}
+  if(n>0){
+    buzz(8);
+    if(water[d]===settings.waterGoal){buzz([25,40,25,40,60]);toast('عاش! كمّلت هدف المي اليوم')}
+    else if(water[d]>settings.waterGoal)toast('زيادة الخير خير — '+water[d]+' كاسة');
+    else toast('انسجلت الكاسة — '+water[d]+' من '+settings.waterGoal);
+  }
 }
+const WATER_IV_LBL={30:'كل نص ساعة',45:'كل 45 دقيقة',60:'كل ساعة',90:'كل ساعة ونص',120:'كل ساعتين',180:'كل 3 ساعات'};
 function openWaterSettings(){
   openModal(`<h3>${ic('settings')} إعدادات المي</h3>
   <label class="field"><span>هدفك اليومي (عدد الكاسات)</span><input class="inp" type="number" id="wgoal" value="${settings.waterGoal}" inputmode="numeric"></label>
-  <label class="field"><span>ذكّرني كل (دقيقة)</span>
-    <select class="inp" id="wi">
-      ${[30,45,60,90,120,180].map(m=>`<option value="${m}" ${settings.waterInterval==m?'selected':''}>كل ${m} دقيقة</option>`).join('')}
+  <label class="field"><span>قديش بينك وبين كل تذكير؟</span>
+    <select class="inp" id="wi" onchange="updateWaterSummary()">
+      ${[30,45,60,90,120,180].map(m=>`<option value="${m}" ${settings.waterInterval==m?'selected':''}>${WATER_IV_LBL[m]}</option>`).join('')}
     </select></label>
   <div class="row">
-    <label class="field"><span>يبلش الساعة</span><input class="inp" type="number" id="ws" value="${settings.waterStart}" min="0" max="23"></label>
-    <label class="field"><span>يخلص الساعة</span><input class="inp" type="number" id="we" value="${settings.waterEnd}" min="0" max="23"></label>
+    <label class="field"><span>أول تذكير الساعة</span><input class="inp" type="time" id="ws" value="${settings.wStart}" onchange="updateWaterSummary()"></label>
+    <label class="field"><span>آخر تذكير الساعة</span><input class="inp" type="time" id="we" value="${settings.wEnd}" onchange="updateWaterSummary()"></label>
   </div>
+  <div id="wSummary" style="padding:10px 12px;background:var(--surface2);border-radius:12px;color:var(--muted);font-size:12.5px;margin-bottom:14px;line-height:1.7"></div>
   <button class="btn primary" onclick="saveWater()">حفظ وتفعيل التذكير</button>`);
+  updateWaterSummary();
+}
+function updateWaterSummary(){
+  const el=$('#wSummary');if(!el)return;
+  const iv=WATER_IV_LBL[+$('#wi').value]||'';
+  const ws=$('#ws').value,we=$('#we').value;
+  if(!ws||!we){el.textContent='حدد وقت أول وآخر تذكير';return}
+  if(toMin(ws)>=toMin(we)){el.textContent='انتبه: وقت البداية لازم يكون قبل النهاية';return}
+  const count=Math.floor((toMin(we)-toMin(ws))/(+$('#wi').value))+1;
+  el.textContent='رح يوصلك تذكير '+iv+'، من '+fmt12s(ws)+' لحد '+fmt12s(we)+' — يعني حوالي '+count+' تذكير باليوم';
 }
 async function saveWater(){
   const goal=parseInt($('#wgoal').value);
-  let ws=parseInt($('#ws').value),we=parseInt($('#we').value);
-  if(isNaN(ws)||ws<0||ws>23)ws=8;
-  if(isNaN(we)||we<0||we>23)we=23;
-  if(ws>=we){toast('ساعة البداية لازم تكون قبل النهاية');return}
+  const ws=$('#ws').value,we=$('#we').value;
+  if(!ws||!we){toast('حدد وقت أول وآخر تذكير');return}
+  if(toMin(ws)>=toMin(we)){toast('وقت البداية لازم يكون قبل النهاية');return}
   settings.waterGoal=(isNaN(goal)||goal<1)?8:Math.min(goal,30);
   settings.waterInterval=+$('#wi').value||120;
-  settings.waterStart=ws;settings.waterEnd=we;
+  settings.wStart=ws;settings.wEnd=we;
   save.settings();closeModal();renderWater();
   const ok=await Notify.perm();await Notify.scheduleWater();
   toast(ok?'تم! رح توصلك تذكيرات المي':'انحفظ — فعّل الإشعارات لتوصلك');
@@ -900,7 +930,7 @@ function saveSleep(){
 function renderSleep(){
   const l=$('#sleepList');const last=sleep.slice(0,4);
   l.innerHTML=last.length?last.map(s=>`<div class="item"><div class="ic">${ic('bed')}</div>
-    <div class="info"><b>${s.hours} ساعة</b><small>${fmtDate(s.date)} · ${s.from} ← ${s.to}</small></div>
+    <div class="info"><b>${s.hours} ساعة</b><small>${fmtDate(s.date)} · ${fmt12s(s.from)} ← ${fmt12s(s.to)}</small></div>
     <button class="del" onclick="delItem('sleep','${s.id}')">${ic('trash')}</button></div>`).join(''):'<div class="empty">لسا ما سجّلت نوم</div>';
 }
 
@@ -946,7 +976,7 @@ function saveMeal(){
 function renderMeals(){
   const l=$('#mealList');const t=meals.filter(m=>m.date===today());
   l.innerHTML=t.length?t.map(m=>`<div class="item"><div class="ic">${m.fit?ic('leaf'):ic('utensils')}</div>
-    <div class="info"><b>${esc(m.name)}</b><small>${m.time}${m.note?' · '+esc(m.note):''}${m.fit?' · مناسبة':''}</small></div>
+    <div class="info"><b>${esc(m.name)}</b><small>${fmt12s(m.time)}${m.note?' · '+esc(m.note):''}${m.fit?' · مناسبة':''}</small></div>
     <button class="del" onclick="delItem('meals','${m.id}')">${ic('trash')}</button></div>`).join(''):'<div class="empty">ما سجّلت أكل اليوم</div>';
 }
 
@@ -1467,7 +1497,7 @@ function renderHabits(){
     const done=!!log[h.id];
     return `<div class="item" onclick="toggleHabit('${h.id}')">
       <div class="ic" style="${done?'background:linear-gradient(135deg,var(--green),#10B981);color:#04231a':''}">${done?ic('check'):iconAny(h.emoji,'star')}</div>
-      <div class="info"><b style="${done?'text-decoration:line-through;opacity:.55':''}">${esc(h.name)}</b><small>${h.remind?(pad(h.hour)+':'+pad(h.minute)+' كل يوم'):'كل يوم'}</small></div>
+      <div class="info"><b style="${done?'text-decoration:line-through;opacity:.55':''}">${esc(h.name)}</b><small>${h.remind?(fmt12(h.hour,h.minute)+' كل يوم'):'كل يوم'}</small></div>
       <button class="del" onclick="event.stopPropagation();delHabit('${h.id}')">${ic('trash')}</button>
     </div>`;}).join(''):'<div class="empty">ضيف عاداتك اليومية وتابعها كل يوم</div>';
 }
@@ -1514,7 +1544,7 @@ function renderReminders(){
     const dayLbl=(r.days&&r.days.length&&r.days.length<7)?r.days.map(d=>arDays[d]).join('، '):'كل يوم';
     return `<div class="item">
       <div class="ic" style="${r.enabled?'':'opacity:.4'}">${ic('bell')}</div>
-      <div class="info"><b>${esc(r.title)}</b><small>${pad(r.hour)}:${pad(r.minute)} · ${dayLbl}</small></div>
+      <div class="info"><b>${esc(r.title)}</b><small>${fmt12(r.hour,r.minute)} · ${dayLbl}</small></div>
       <button class="chip ${r.enabled?'on':''}" onclick="toggleReminder('${r.id}')">${r.enabled?'مفعّل':'مطفّي'}</button>
       <button class="del" onclick="delReminder('${r.id}')">${ic('trash')}</button>
     </div>`;}).join(''):'<div class="empty">ضيف تذكير — دوا، موعد، أي شي مهم</div>';
@@ -1680,7 +1710,7 @@ let editMedId=null;
 function renderMeds(){
   const el=$('#medList');if(!el)return;
   el.innerHTML=meds.length?meds.map(m=>{
-    const times=(m.times||[]).map(t=>pad(t.hour)+':'+pad(t.minute)).join(' · ');
+    const times=(m.times||[]).map(t=>fmt12(t.hour,t.minute)).join(' · ');
     const off=m.enabled===false;
     return `<div class="item">
       <div class="ic" style="${off?'opacity:.4':''}">${ic('pill')}</div>
@@ -1724,18 +1754,43 @@ async function saveMed(){
 function toggleMed(id){const m=meds.find(x=>x.id===id);m.enabled=m.enabled===false;save.meds();renderMeds();Notify.scheduleMedsTips()}
 function delMed(id){meds=meds.filter(x=>x.id!==id);save.meds();renderMeds();Notify.scheduleMedsTips();toast('انمسح')}
 
-/* ============ DAILY TIPS (rotating) ============ */
+/* ============ DAILY TIPS (rotating at midnight, multiple times/day) ============ */
+function tipIdxForOffset(off){
+  if(!tips.list.length)return -1;
+  const now=new Date();
+  const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(off||0));
+  return Math.floor(d.getTime()/86400000)%tips.list.length;
+}
 function renderTips(){
   const el=$('#tipList');if(!el)return;
   const tg=$('#tipsToggle');
   tg.textContent=tips.enabled?'مفعّل':'مطفّي';tg.classList.toggle('on',!!tips.enabled);
-  $('#tipsTime').value=pad(tips.hour)+':'+pad(tips.minute);
-  el.innerHTML=tips.list.length?tips.list.map((t,i)=>`<div class="item">
-    <div class="ic">${ic('sparkles')}</div>
-    <div class="info"><b style="font-weight:600;font-size:13px;white-space:normal">${esc(t.text)}</b></div>
-    <button class="del" onclick="delTip(${i})">${ic('trash')}</button>
-  </div>`).join(''):'<div class="empty">اكتب نصائحك — كل يوم بتوصلك وحدة منهن بالدور</div>';
+  $('#tipTimes').innerHTML=(tips.times&&tips.times.length)?tips.times.map((t,i)=>
+    `<button class="chip on" onclick="delTipTime(${i})">${fmt12(t.hour,t.minute)} ${ic('x')}</button>`).join('')
+    :'<span style="color:var(--muted);font-size:12px">ما في أوقات بعد — أضف وقت من تحت</span>';
+  const ti=tipIdxForOffset(0);
+  $('#todayTip').innerHTML=(ti>=0&&tips.list[ti])?`<div style="margin-bottom:12px;padding:11px;background:var(--surface2);border-radius:12px;font-size:13px;display:flex;gap:8px;align-items:flex-start">
+    <span style="color:var(--accent);display:flex;margin-top:2px">${ic('sparkles')}</span>
+    <span><b>نصيحة اليوم:</b> ${esc(tips.list[ti].text)}</span></div>`:'';
+  el.innerHTML=tips.list.length?tips.list.map((t,i)=>{
+    const delta=(i-ti+tips.list.length)%tips.list.length;
+    const lbl=delta===0?'اليوم':delta===1?'بكرا':'بعد '+delta+' أيام';
+    return `<div class="item"><div class="ic">${ic('sparkles')}</div>
+      <div class="info"><b style="font-weight:600;font-size:13px;white-space:normal">${esc(t.text)}</b><small>دورها: ${lbl}</small></div>
+      <button class="del" onclick="delTip(${i})">${ic('trash')}</button></div>`;}).join('')
+    :'<div class="empty">اكتب نصائحك — كل يوم بتوصلك وحدة منهن بالدور</div>';
 }
+function addTipTime(){
+  const v=$('#tipNewTime').value;if(!v){toast('اختار وقت');return}
+  const [h,mn]=v.split(':').map(Number);
+  tips.times=tips.times||[];
+  if(tips.times.length>=10){toast('عشر أوقات حد أقصى');return}
+  if(tips.times.some(t=>t.hour===h&&t.minute===mn)){toast('هالوقت موجود');return}
+  tips.times.push({hour:h,minute:mn});
+  tips.times.sort((a,b)=>(a.hour*60+a.minute)-(b.hour*60+b.minute));
+  save.tips();renderTips();Notify.scheduleMedsTips();buzz(8);toast('انضاف الوقت '+fmt12(h,mn));
+}
+function delTipTime(i){tips.times.splice(i,1);save.tips();renderTips();Notify.scheduleMedsTips();toast('انشال الوقت')}
 function openTip(){
   openModal(`<h3>${ic('sparkles')} نصيحة جديدة</h3>
   <label class="field"><span>النصيحة</span><textarea class="inp" id="tipText" rows="3" placeholder="مثلاً: اشرب كاسة مي أول ما تفيق"></textarea></label>
@@ -1749,17 +1804,14 @@ async function saveTip(){
 }
 function delTip(i){tips.list.splice(i,1);save.tips();renderTips();Notify.scheduleMedsTips()}
 async function toggleTips(){
-  if(!tips.enabled&&!tips.list.length){toast('ضيف نصيحة عالأقل قبل التفعيل');return}
+  if(!tips.enabled){
+    if(!tips.list.length){toast('ضيف نصيحة عالأقل قبل التفعيل');return}
+    if(!(tips.times&&tips.times.length)){toast('أضف وقت للإشعار أول');return}
+  }
   tips.enabled=!tips.enabled;save.tips();renderTips();
   if(tips.enabled){await Notify.perm()}
   await Notify.scheduleMedsTips();
-  toast(tips.enabled?'رح توصلك نصيحة كل يوم':'انطفت النصائح');
-}
-function setTipsTime(){
-  const v=$('#tipsTime').value;if(!v)return;
-  const [h,mn]=v.split(':').map(Number);
-  tips.hour=h;tips.minute=mn;save.tips();Notify.scheduleMedsTips();
-  toast('انحفظ الوقت');
+  toast(tips.enabled?'رح توصلك نصائحك بأوقاتها':'انطفت النصائح');
 }
 
 /* ============ HEALTH STATS ============ */
@@ -1855,11 +1907,16 @@ function setTheme(t){
   $('#themeBtn').innerHTML=ic(t==='dark'?'moon':'sun');
   $('#thDark').classList.toggle('on',t==='dark');$('#thLight').classList.toggle('on',t==='light');
   document.querySelector('meta[name=theme-color]').content=t==='dark'?'#05160C':'#EDF4E2';
+  applyStatusBar(t);
+}
+function applyStatusBar(t){
   const SB=capPlug('StatusBar');
-  if(SB){try{
-    if(SB.setBackgroundColor)SB.setBackgroundColor({color:t==='dark'?'#05160C':'#EDF4E2'});
-    if(SB.setStyle)SB.setStyle({style:t==='dark'?'DARK':'LIGHT'});
-  }catch(e){}}
+  if(!SB)return;
+  try{
+    if(SB.setOverlaysWebView)SB.setOverlaysWebView({overlay:false}).catch(function(){});
+    if(SB.setBackgroundColor)SB.setBackgroundColor({color:t==='dark'?'#05160C':'#EDF4E2'}).catch(function(){});
+    if(SB.setStyle)SB.setStyle({style:t==='dark'?'DARK':'LIGHT'}).catch(function(){});
+  }catch(e){}
 }
 $('#themeBtn').onclick=()=>setTheme(settings.theme==='dark'?'light':'dark');
 
@@ -2007,7 +2064,16 @@ function init(){
   fillProfile();updateSecUI();renderHealth();
   if(settings.lock&&settings.pin)showLock(true);
   Notify.scheduleWater();Notify.scheduleReminders();Notify.scheduleMedsTips();
-  setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('hide');setTimeout(()=>{s.style.display='none'},550)}},950);
+  const isNative=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+  if(isNative){
+    // عالموبايل: السبلاش الأصلي كافي — نخفي تبع الواجهة فوراً ونسكّر الأصلي أول ما نجهز
+    const s=$('#splash');if(s)s.style.display='none';
+    const SP=capPlug('SplashScreen');
+    if(SP&&SP.hide)setTimeout(()=>{SP.hide({fadeOutDuration:150}).catch(function(){})},80);
+    setTimeout(()=>applyStatusBar(settings.theme||'dark'),600); // إعادة تطبيق بعد جهوزية الجسر
+  }else{
+    setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('hide');setTimeout(()=>{s.style.display='none'},550)}},950);
+  }
   setTimeout(askNotifOnce,2200);           // بعد ما تبين الواجهة
   if(fx.auto)setTimeout(()=>fetchFxOnline(true),1500); // تحديث صامت لسعر الصرف
 }
