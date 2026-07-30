@@ -2194,8 +2194,8 @@ function updateSecUI(){
     const C=window.Capacitor,native=!!(C&&C.isNativePlatform&&C.isNativePlatform());
     ab.innerHTML=native
       ? (settings.lastAutoBackup
-          ? `${ic('database')} نسخة تلقائية أسبوعية بمجلد المستندات (glife-autobackup.json) — آخرها ${fmtDate(settings.lastAutoBackup)}`
-          : `${ic('database')} التطبيق بياخد نسخة تلقائية أسبوعياً بمجلد المستندات`)
+          ? `${ic('database')} نسخة تلقائية أسبوعية (glife-autobackup.json) بـ${settings.autoBackupDir||'مجلد المستندات'} — آخرها ${fmtDate(settings.lastAutoBackup)}`
+          : `${ic('database')} التطبيق بياخد نسخة تلقائية أسبوعياً لحاله`)
       : '';
   }
 }
@@ -2251,17 +2251,26 @@ function backupJSON(){
   const data={profile,settings,water,meals,gym,sleep,weights,txns,notes,habits,habitLog,reminders,budgets,recurring,customCats,goals,fx,debts,catBudgets,meds,tips,capital,exported:new Date().toISOString()};
   return JSON.stringify(data,null,2);
 }
-/* نسخة احتياطية تلقائية أسبوعية — بتنكتب بصمت بمجلد المستندات، ملف واحد بيتحدّث */
+/* نسخة احتياطية تلقائية أسبوعية — بصمت، ملف واحد بيتحدّث.
+   بنجرب المستندات العامة أول، وإذا أندرويد رفض (11+) بننزل لتخزين التطبيق الخارجي فالداخلي */
+async function writeBackupFile(FS,json){
+  const dirs=[['DOCUMENTS','مجلد المستندات'],['EXTERNAL','ملفات التطبيق (Android/data)'],['DATA','ذاكرة التطبيق']];
+  for(const [dir,label] of dirs){
+    try{
+      await FS.writeFile({path:'glife-autobackup.json',data:json,directory:dir,encoding:'utf8'});
+      return label;
+    }catch(e){}
+  }
+  return '';
+}
 async function autoBackup(){
   const C=window.Capacitor;
   if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
   const FS=capPlug('Filesystem');if(!FS||!FS.writeFile)return;
   const last=settings.lastAutoBackup||'';
   if(last){const diff=(Date.parse(today())-Date.parse(last))/86400000;if(diff<7)return}
-  try{
-    await FS.writeFile({path:'glife-autobackup.json',data:backupJSON(),directory:'DOCUMENTS',encoding:'utf8'});
-    settings.lastAutoBackup=today();save.settings();
-  }catch(e){}
+  const where=await writeBackupFile(FS,backupJSON());
+  if(where){settings.lastAutoBackup=today();settings.autoBackupDir=where;save.settings();updateSecUI()}
 }
 async function exportData(){
   const json=backupJSON();
@@ -2277,8 +2286,8 @@ async function exportData(){
         catch(e){if(!/cancel/i.test(e&&e.message||''))await SH.share({title:fname,url:uri.uri})}
         toast('اختار وين تحفظ النسخة');
       }else{
-        await FS.writeFile({path:fname,data:json,directory:'DOCUMENTS',encoding:'utf8'});
-        toast('انحفظت بمجلد المستندات');
+        const where=await writeBackupFile(FS,json);
+        toast(where?('انحفظت النسخة بـ'+where):'ما قدرت أحفظ — جرّب مرة تانية');
       }
       return;
     }catch(e){}
@@ -2335,7 +2344,16 @@ async function runFirstRunSetup(){
   await ensureExactAlarm(false); // 2) بعدها بس، إرشاد التذكيرات الدقيقة (مرة وحدة)
 }
 async function askNotifOnce(){
-  if(settings.notifAsked)return settings.notifGranted;
+  if(settings.notifAsked){
+    // مستخدم نسخة قديمة: العلم موجود بس النتيجة لأ — نقراها من النظام مباشرة
+    if(settings.notifGranted===undefined){
+      try{
+        const c=capPlug('LocalNotifications');
+        if(c&&c.checkPermissions){const s=await c.checkPermissions();settings.notifGranted=(s&&s.display==='granted');save.settings()}
+      }catch(e){}
+    }
+    return settings.notifGranted;
+  }
   settings.notifAsked=true;save.settings();
   const ok=await Notify.perm(); // native permission dialog (Android 13+)
   settings.notifGranted=ok;save.settings();
@@ -2348,7 +2366,7 @@ async function ensureExactAlarm(force){
   if(!c||!c.checkExactNotificationSetting){if(force)toast('غير متاح بهالنسخة');return}
   let granted=false;
   try{const s=await c.checkExactNotificationSetting();granted=s&&s.exact_alarm==='granted'}catch(e){}
-  if(granted){if(force)toast('التذكيرات الدقيقة مفعّلة ✓');return}
+  if(granted){if(force)toast('التذكيرات الدقيقة مفعّلة تمام');return}
   if(!force){
     if(settings.exactAsked)return;      // لا نلحّ — مرة وحدة أول تشغيل
     if(!settings.notifGranted)return;    // ما في فايدة إذا الإشعارات مرفوضة
